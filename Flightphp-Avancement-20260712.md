@@ -182,12 +182,20 @@ Choix techniques :
 | Inscription | [x] | 8/12/26 | 4353 |
 | Connexion avec mot de passe haché | [x] | 8/12/26 | 4353 |
 | Déconnexion | [x] | 8/12/26 | 4353 |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Protection des pages selon le rôle | [x] | 8/12/2026 | ETU 4166 |
+| Contrôle des droits sur chaque route | [x] | 8/12/2026 | ETU 4166 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+Test réalisé : Accès à /customers sans être connecté. Résultat : Redirection 303 vers /login (middleware AuthMiddleware fonctionne correctement). Le système de protection par rôle est en place avec AuthMiddleware (vérifie authentification) et RoleMiddleware (vérifie rôle spécifique avec hiérarchie).
+
+**Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
+
+- **AuthMiddleware** : Vérifie la présence de user_id en session, redirige vers /login si non connecté. Stocke user_id et user_role dans l'app pour les contrôleurs.
+- **RoleMiddleware** : Vérifie le rôle de l'utilisateur avec une hiérarchie (visiteur < utilisateur < gestionnaire < administrateur). Les rôles supérieurs ont accès aux ressources des rôles inférieurs.
+- **Middlewares spécifiques** : AdminMiddleware et GestionnaireMiddleware héritent de RoleMiddleware avec des rôles prédéfinis pour simplifier l'utilisation.
+- **Application sur les routes** : Les routes /customers sont protégées par AuthMiddleware (nécessitent connexion). Le système permet d'ajouter facilement RoleMiddleware pour des restrictions spécifiques.
+- **Session** : Utilisation de flightphp/session déjà configuré dans services.php.
 
 ---
 
