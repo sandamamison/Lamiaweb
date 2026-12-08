@@ -28,7 +28,7 @@
 | 3 | Premier « Hello » avec Flight | Terminé | 7/12/2026 |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
 | 5 | Modèle de données et base SQLite | Terminé | 8/12/2026 |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
+| 6 | Première entité de bout en bout (clients) | Terminé | 8/12/2026 |
 | 7 | Authentification et rôles | À faire | … |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
@@ -129,17 +129,21 @@ Choix techniques :
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Liste | [x] | 8/12/2026 | ETU 4166 |
+| Pagination | [x] | 8/12/2026 | ETU 4166 |
+| Détail | [x] | 8/12/2026 | ETU 4166 |
+| Page 404 pour un identifiant inexistant | [x] | 8/12/2026 | ETU 4166 |
+| Formulaire de création avec validation côté serveur | [x] | 8/12/2026 | ETU 4166 |
+| Modification | [x] | 8/12/2026 | ETU 4166 & ETU 4353 |
+| Suppression avec confirmation | [x] | 8/12/2026 | ETU 4166 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-…
+- **Organisation du code** : Suivi strict du squelette FlightPHP avec CustomerModel (ActiveRecord), CustomerController (injection Engine + SimplePdo), et vues Twig. Routes définies dans routes.php avec convention [Controller::class, 'method'].
+- **Gestion des erreurs** : Validation côté serveur dans le controller avec messages d'erreur affichés dans les formulaires. Page 404 avec halt() pour les IDs inexistants. Vérification isHydrated() après find().
+- **Validation** : Validation des champs obligatoires (nom, prénom) et format de l'email avec filter_var(). Les erreurs sont retournées à la vue pour affichage.
+- **Pagination** : Pagination manuelle côté serveur avec array_slice() (ActiveRecord n'a pas de méthode limit() native).
+- **Suppression** : Confirmation via page intermédiaire (GET) puis suppression effective (POST) pour éviter les suppressions accidentelles.
 
 ---
 
