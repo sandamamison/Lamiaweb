@@ -12,21 +12,27 @@ use App\Controller\HomeController;
 use App\Controller\PostController;
 use App\Controller\CustomerController;
 use App\Middleware\SecurityHeadersMiddleware;
+use App\Middleware\AuthMiddleware;
+use App\Middleware\RoleMiddleware;
+use App\Middleware\GestionnaireMiddleware;
+use App\Middleware\AdminMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
 
 $router->group('', function (Router $router) use ($config) {
     $router->get('/', [HomeController::class, 'index']);
 
-    // Customers CRUD
+    // Customers CRUD - Protected by AuthMiddleware (require login)
     if (DatabaseFactory::isEnabled($config)) {
-        $router->get('/customers', [CustomerController::class, 'index']);
-        $router->get('/customers/create', [CustomerController::class, 'create']);
-        $router->post('/customers', [CustomerController::class, 'store']);
-        $router->get('/customers/@id:[0-9]+', [CustomerController::class, 'show']);
-        $router->get('/customers/@id:[0-9]+/edit', [CustomerController::class, 'edit']);
-        $router->post('/customers/@id:[0-9]+', [CustomerController::class, 'update']);
-        $router->get('/customers/@id:[0-9]+/delete', [CustomerController::class, 'delete']);
+        $router->group('/customers', function (Router $router) {
+            $router->get('/', [CustomerController::class, 'index']);
+            $router->get('/create', [CustomerController::class, 'create']);
+            $router->post('/', [CustomerController::class, 'store']);
+            $router->get('/@id:[0-9]+', [CustomerController::class, 'show']);
+            $router->get('/@id:[0-9]+/edit', [CustomerController::class, 'edit']);
+            $router->post('/@id:[0-9]+', [CustomerController::class, 'update']);
+            $router->get('/@id:[0-9]+/delete', [CustomerController::class, 'delete']);
+        }, [AuthMiddleware::class]);
     }
 
     // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
