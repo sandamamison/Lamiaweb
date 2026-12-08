@@ -34,7 +34,7 @@ CREATE TABLE categories (
 
 -- Products : parfums de glace
 CREATE TABLE products (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id INTEGER  PRIMARY KEY AUTOINCREMENT,
     nom VARCHAR(100) NOT NULL,
     description TEXT,
     prix_unitaire DECIMAL(5,2) NOT NULL,

@@ -79,8 +79,8 @@
 ## Étape 4 : Cahier des charges et note de recherche
 
 - [x] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
@@ -157,13 +157,13 @@ Choix techniques :
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [x] | 8/12/2026 | ETU 4166 |
-| Pagination | [x] | 8/12/2026 | ETU 4166 |
-| Détail | [x] | 8/12/2026 | ETU 4166 |
-| Page 404 pour un identifiant inexistant | [x] | 8/12/2026 | ETU 4166 |
-| Formulaire de création avec validation côté serveur | [x] | 8/12/2026 | ETU 4166 |
-| Modification | [x] | 8/12/2026 | ETU 4166 & ETU 4353 |
-| Suppression avec confirmation | [x] | 8/12/2026 | ETU 4166 |
+| Liste | [x] | 8/12/2026 | 4166 |
+| Pagination | [x] | 8/12/2026 | 4166 |
+| Détail | [x] | 8/12/2026 | 4166 |
+| Page 404 pour un identifiant inexistant | [x] | 8/12/2026 | 4166 |
+| Formulaire de création avec validation côté serveur | [x] | 8/12/2026 | 4166 |
+| Modification | [x] | 8/12/2026 | 4166 & 4353 |
+| Suppression avec confirmation | [x] | 8/12/2026 | 4166 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -179,9 +179,9 @@ Choix techniques :
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
+| Inscription | [x] | 8/12/26 | 4353 |
+| Connexion avec mot de passe haché | [x] | 8/12/26 | 4353 |
+| Déconnexion | [x] | 8/12/26 | 4353 |
 | Protection des pages selon le rôle | [ ] | … | … |
 | Contrôle des droits sur chaque route | [ ] | … | … |
 
@@ -219,7 +219,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 7/12/26 | 2h30 | Etape 1 jusqu'a Etape 3 | Etape 4 jusqu'a la fin | La difference d'environnement |
+| 8/12/26  | 4h  | Etape 4 jusqu'a Etape 7 | Etape 8 9 | La maquete  |
 
 ---
 
@@ -227,17 +228,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| sandamamison | Installation des environnement sur les 2 pc, la creation du depot, division du travail, Etape 4, les features de connexion et la palette de couleur du site|
+| lastAIZENpr | La partie base de donnees et entites et la partie autorisation |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** le travail d'equipe qui est certes parfois complique
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** surtout au niveau de la maquette et du design
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Les donnees envoyees et la migration avec php
 
 **Points à reprendre avec l'enseignant :** …
