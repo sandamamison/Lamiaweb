@@ -55,9 +55,9 @@
 |---|---|---|---|
 | Tables `Category` et `Product` ajoutées au schéma | [x] | 8/12/26 | 4166 |
 | Liste des produits avec leur catégorie | [x] | 8/12/26 | 4353 |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Détail d'un produit | [x] | 8/12/26 | 4353 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | … | … |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | … | … |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 

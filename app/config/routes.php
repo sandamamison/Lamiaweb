@@ -35,6 +35,14 @@ $router->group('', function (Router $router) use ($config) {
 
         $router->get('/products', [ProductController::class, 'index'], false, 'products')
             ->addMiddleware(AuthMiddleware::class);
+        $router->get('/products/@id:[0-9]+', [ProductController::class, 'show'], false, 'product')
+            ->addMiddleware(AuthMiddleware::class);
+        $router->get('/products/create', [ProductController::class, 'create'])
+            ->addMiddleware(AuthMiddleware::class)
+            ->addMiddleware(GestionnaireMiddleware::class);
+        $router->post('/products', [ProductController::class, 'store'])
+            ->addMiddleware(AuthMiddleware::class)
+            ->addMiddleware(GestionnaireMiddleware::class);
 
         $router->group('/customers', function (Router $router) {
             $router->get('/', [CustomerController::class, 'index']);

@@ -6,6 +6,9 @@
 <div class="card">
     <h1>Produits</h1>
     <p class="muted">Parfums de glace disponibles et leurs catégories.</p>
+    {% if current_user.role in ['gestionnaire', 'administrateur'] %}
+        <p><a href="{{ base_url }}products/create" style="background: var(--accent); color: white; padding: 0.5rem 1rem; border-radius: 5px;">+ Nouveau produit</a></p>
+    {% endif %}
 
     {% if products is empty %}
         <p>Aucun produit n'est enregistré pour le moment.</p>
@@ -24,7 +27,7 @@
                     {% for product in products %}
                         <tr>
                             <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">
-                                <strong>{{ product.nom }}</strong>
+                                <a href="{{ base_url }}products/{{ product.id }}"><strong>{{ product.nom }}</strong></a>
                                 {% if product.description %}
                                     <div class="muted">{{ product.description }}</div>
                                 {% endif %}

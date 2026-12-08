@@ -1,0 +1,71 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Nouveau produit — LaMia{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Créer un produit</h1>
+
+    {% if errors is defined and errors is not empty %}
+        <div role="alert" style="background: #dc3545; color: white; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">
+            <ul style="margin: 0; padding-left: 1.5rem;">
+                {% for error in errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form method="POST" action="{{ base_url }}products">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div style="margin-bottom: 1rem;">
+            <label for="nom"><strong>Nom *</strong></label>
+            <input type="text" id="nom" name="nom" maxlength="100" required
+                   value="{{ data.nom|default('') }}"
+                   style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="4" maxlength="5000"
+                      style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">{{ data.description|default('') }}</textarea>
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label for="categorie_id">Catégorie</label>
+            <select id="categorie_id" name="categorie_id"
+                    style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+                <option value="">Sans catégorie</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {{ data.categorie_id|default('') == category.id ? 'selected' : '' }}>{{ category.nom }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label for="prix_unitaire"><strong>Prix (€) *</strong></label>
+            <input type="number" id="prix_unitaire" name="prix_unitaire" min="0.01" max="999.99" step="0.01" required
+                   value="{{ data.prix_unitaire|default('') }}"
+                   style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label for="stock"><strong>Stock *</strong></label>
+            <input type="number" id="stock" name="stock" min="0" step="1" required
+                   value="{{ data.stock|default('0') }}"
+                   style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label>
+                <input type="checkbox" name="disponible" value="1" {{ data.disponible is not defined or data.disponible ? 'checked' : '' }}>
+                Produit disponible
+            </label>
+        </div>
+
+        <button type="submit" style="background: var(--accent); color: white; padding: 0.6rem 1rem; border: 0; border-radius: 5px; cursor: pointer;">Créer le produit</button>
+        <a href="{{ base_url }}products" style="margin-left: 0.75rem;">Annuler</a>
+    </form>
+</div>
+{% endblock %}

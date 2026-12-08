@@ -1,0 +1,31 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ product.nom }} — LaMia{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>{{ product.nom }}</h1>
+
+    {% if product.description %}
+        <p>{{ product.description }}</p>
+    {% endif %}
+
+    <p>
+        <strong>Catégorie :</strong>
+        {% if product.category_nom %}
+            {{ product.category_nom }}
+        {% else %}
+            <span class="muted">Sans catégorie</span>
+        {% endif %}
+    </p>
+    <p><strong>Prix :</strong> {{ product.prix_unitaire|number_format(2, ',', ' ') }} €</p>
+    <p><strong>Disponibilité :</strong> {{ product.disponible ? 'Disponible' : 'Indisponible' }}</p>
+    <p><strong>Stock :</strong> {{ product.stock }}</p>
+
+    {% if product.created_at %}
+        <p class="muted">Ajouté le {{ product.created_at }}</p>
+    {% endif %}
+
+    <p><a href="{{ base_url }}products">← Retour aux produits</a></p>
+</div>
+{% endblock %}

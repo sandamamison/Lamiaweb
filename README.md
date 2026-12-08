@@ -52,7 +52,7 @@ Ouvrez ensuite <http://localhost:8000>. Pour arrêter le serveur, utilisez `Ctrl
 
 ## Connexion et fonctionnalités
 
-L'inscription publique crée un compte avec le rôle **utilisateur**. Les pages Clients et Posts nécessitent une connexion. Les rôles **gestionnaire** et **administrateur** peuvent modifier les clients ; seuls les administrateurs peuvent consulter `/users` et attribuer les rôles.
+L'inscription publique crée un compte avec le rôle **utilisateur**. Les pages Produits, Clients et Posts nécessitent une connexion. Les rôles **gestionnaire** et **administrateur** peuvent créer des produits et gérer les clients ; seuls les administrateurs peuvent consulter `/users` et attribuer les rôles.
 
 Pour le premier lancement avec les données de démonstration :
 
