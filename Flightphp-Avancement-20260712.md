@@ -182,8 +182,8 @@ Choix techniques :
 | Inscription | [x] | 8/12/26 | 4353 |
 | Connexion avec mot de passe haché | [x] | 8/12/26 | 4353 |
 | Déconnexion | [x] | 8/12/26 | 4353 |
-| Protection des pages selon le rôle | [x] | 8/12/2026 | ETU 4166 |
-| Contrôle des droits sur chaque route | [x] | 8/12/2026 | ETU 4166 |
+| Protection des pages selon le rôle | [x] | 8/12/2026 | 4166 |
+| Contrôle des droits sur chaque route | [x] | 8/12/2026 | 4166 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 

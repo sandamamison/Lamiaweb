@@ -15,13 +15,20 @@ use flight\ActiveRecord;
  * @property float|string $prix_unitaire
  * @property int|null    $categorie_id
  * @property bool|int    $disponible
+ * @property int          $stock
  * @property string|null $created_at
  * @property string|null $updated_at
+ * @property Category|null $category
  *
  * @link https://docs.flightphp.com/awesome-plugins/active-record
  */
 class Product extends ActiveRecord
 {
+    /** @var array<string,array<int,mixed>> */
+    protected array $relations = [
+        'category' => [self::BELONGS_TO, Category::class, 'categorie_id'],
+    ];
+
     /**
      * @param mixed $databaseConnection PDO / SimplePdo / mysqli connection
      */

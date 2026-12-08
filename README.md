@@ -32,6 +32,16 @@ php runway migrate
 
 Cette commande applique les migrations SQLite en attente : tables de l'application, comptes et données de démonstration. Les migrations déjà appliquées ne sont pas rejouées.
 
+### Réinitialiser la base
+
+Pour supprimer toutes les données et recréer le schéma avec les données de démonstration, arrêtez d'abord le serveur et sauvegardez la base, puis lancez depuis la racine du projet :
+
+```bash
+sqlite3 -bail database.sqlite < scripts/reset-database.sql
+```
+
+Cette opération est irréversible et ne prend en charge que SQLite. Elle supprime puis recrée les tables LaMia et les données de démonstration.
+
 ## Lancer le site
 
 ```bash

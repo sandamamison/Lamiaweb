@@ -11,8 +11,11 @@
 use App\Controller\HomeController;
 use App\Controller\PostController;
 use App\Controller\CustomerController;
+use App\Controller\AuthController;
+use App\Controller\ProductController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Middleware\AuthMiddleware;
+use App\Middleware\CsrfMiddleware;
 use App\Middleware\RoleMiddleware;
 use App\Middleware\GestionnaireMiddleware;
 use App\Middleware\AdminMiddleware;
@@ -24,6 +27,15 @@ $router->group('', function (Router $router) use ($config) {
 
     // Customers CRUD - Protected by AuthMiddleware (require login)
     if (DatabaseFactory::isEnabled($config)) {
+        $router->get('/register', [AuthController::class, 'showRegister']);
+        $router->post('/register', [AuthController::class, 'register']);
+        $router->get('/login', [AuthController::class, 'showLogin']);
+        $router->post('/login', [AuthController::class, 'login']);
+        $router->post('/logout', [AuthController::class, 'logout']);
+
+        $router->get('/products', [ProductController::class, 'index'], false, 'products')
+            ->addMiddleware(AuthMiddleware::class);
+
         $router->group('/customers', function (Router $router) {
             $router->get('/', [CustomerController::class, 'index']);
             $router->get('/create', [CustomerController::class, 'create']);
@@ -45,4 +57,4 @@ $router->group('', function (Router $router) use ($config) {
             $router->get('/posts/@id:[0-9]+', [PostController::class, 'apiShow']);
         });
     }
-}, [SecurityHeadersMiddleware::class]);
+}, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);

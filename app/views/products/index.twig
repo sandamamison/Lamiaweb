@@ -1,0 +1,52 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Produits — LaMia{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Produits</h1>
+    <p class="muted">Parfums de glace disponibles et leurs catégories.</p>
+
+    {% if products is empty %}
+        <p>Aucun produit n'est enregistré pour le moment.</p>
+    {% else %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr>
+                        <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Produit</th>
+                        <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Catégorie</th>
+                        <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Prix</th>
+                        <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Disponibilité</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                        <tr>
+                            <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">
+                                <strong>{{ product.nom }}</strong>
+                                {% if product.description %}
+                                    <div class="muted">{{ product.description }}</div>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">
+                                {% if product.category_nom %}
+                                    {{ product.category_nom }}
+                                {% else %}
+                                    <span class="muted">Sans catégorie</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">
+                                {{ product.prix_unitaire|number_format(2, ',', ' ') }} €
+                            </td>
+                            <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">
+                                {{ product.disponible ? 'Disponible' : 'Indisponible' }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

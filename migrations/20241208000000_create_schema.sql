@@ -40,6 +40,7 @@ CREATE TABLE products (
     prix_unitaire DECIMAL(5,2) NOT NULL,
     categorie_id INTEGER,
     disponible BOOLEAN DEFAULT 1,
+    stock INTEGER NOT NULL CHECK(stock >= 0),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (categorie_id) REFERENCES categories(id)
