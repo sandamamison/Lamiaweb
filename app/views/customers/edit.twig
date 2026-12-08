@@ -17,6 +17,7 @@
     {% endif %}
 
     <form method="POST" action="{{ base_url }}customers/{{ customer.id }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <div style="margin-bottom: 1rem;">
             <label for="nom" style="display: block; margin-bottom: 0.5rem;"><strong>Nom *</strong></label>
             <input type="text" id="nom" name="nom" required

@@ -36,8 +36,10 @@
         {% endif %}
     {% endif %}
 
-    <p style="margin-top: 1.5rem;">
-        <a href="{{ base_url }}customers/create" style="background: var(--accent); color: white; padding: 0.5rem 1rem; border-radius: 5px;">+ Nouveau client</a>
-    </p>
+    {% if current_user.role in ['gestionnaire', 'administrateur'] %}
+        <p style="margin-top: 1.5rem;">
+            <a href="{{ base_url }}customers/create" style="background: var(--accent); color: white; padding: 0.5rem 1rem; border-radius: 5px;">+ Nouveau client</a>
+        </p>
+    {% endif %}
 </div>
 {% endblock %}
