@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) |noraarandrianarivelo |
-| ETU 1 (numéro étudiant du membre 1) | ETU003886 |
-| Membre 2 (user git) | Rohinjary|
-| ETU 2 (numéro étudiant du membre 2) | ETU003966 |
-| Contexte choisi (gargote, papeterie, autre) | gargote |
-| Nom du projet | gargote_flight |
-| Adresse du dépôt Git | https://github.com/Rohinjary/gargote_flight |
+| Membre 1 (user git) | … |
+| ETU 1 (numéro étudiant du membre 1) | … |
+| Membre 2 (user git) | … |
+| ETU 2 (numéro étudiant du membre 2) | … |
+| Contexte choisi (gargote, papeterie, autre) | … |
+| Nom du projet | … |
+| Adresse du dépôt Git | … |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
