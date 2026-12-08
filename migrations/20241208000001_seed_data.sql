@@ -8,24 +8,22 @@ INSERT INTO users (email, password_hash, nom, prenom, role, actif) VALUES
 
 -- Categories : catégories de parfums
 INSERT INTO categories (nom, description) VALUES
-('Fruité', 'Parfums aux fruits frais et naturels'),
-('Chocolat', 'Parfums au chocolat sous toutes ses formes'),
-('Sorbet', 'Sorbets rafraîchissants sans crème'),
-('Spécialités', 'Parfums originaux et créatifs'),
-('Classiques', 'Les grands classiques de la glacerie');
+('Gelato', 'Glaces artisanales de style italien'),
+('Sorbets', 'Sorbets rafraîchissants sans crème'),
+('Crème glacée', 'Glaces onctueuses à base de crème');
 
 -- Products : parfums de glace
 INSERT INTO products (nom, description, prix_unitaire, categorie_id, disponible) VALUES
 ('Fraise', 'Fraises fraîches du jardin', 2.50, 1, 1),
-('Vanille', 'Vanille de Madagascar', 2.00, 5, 1),
-('Chocolat noir', 'Chocolat noir 70%', 2.50, 2, 1),
-('Pistache', 'Pistaches de Sicile', 3.00, 5, 1),
-('Citron', 'Sorbet au citron de Sicile', 2.00, 3, 1),
-('Caramel beurre salé', 'Caramel au beurre salé breton', 2.80, 5, 1),
-('Mangue', 'Mangue des Antilles', 2.50, 1, 1),
-('Chocolat blanc', 'Chocolat blanc et noisettes', 2.50, 2, 1),
-('Framboise', 'Framboises sauvages', 2.50, 1, 1),
-('Noisette', 'Crème de noisettes', 2.80, 5, 1);
+('Vanille', 'Vanille de Madagascar', 2.00, 3, 1),
+('Chocolat noir', 'Chocolat noir 70%', 2.50, 3, 1),
+('Pistache', 'Pistaches de Sicile', 3.00, 1, 1),
+('Citron', 'Sorbet au citron de Sicile', 2.00, 2, 1),
+('Caramel beurre salé', 'Caramel au beurre salé breton', 2.80, 3, 1),
+('Mangue', 'Mangue des Antilles', 2.50, 2, 1),
+('Chocolat blanc', 'Chocolat blanc et noisettes', 2.50, 3, 1),
+('Framboise', 'Framboises sauvages', 2.50, 2, 1),
+('Noisette', 'Crème de noisettes', 2.80, 3, 1);
 
 -- Customers : clients de la glacerie
 INSERT INTO customers (nom, prenom, email, telephone, adresse, notes) VALUES
