@@ -25,9 +25,9 @@
 |---|---|---|---|
 | 1 | Organisation du binôme | Terminé | 7/12/2026 |
 | 2 | Environnement installé | Terminé | 7/12/2026 |
-| 3 | Premier « Hello » avec Flight | Termine | 7/12/2026 |
+| 3 | Premier « Hello » avec Flight | Terminé | 7/12/2026 |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
+| 5 | Modèle de données et base SQLite | Terminé | 8/12/2026 |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
 | 7 | Authentification et rôles | À faire | … |
 | 8 | Maquettes et retours visuels | À faire | … |
@@ -98,18 +98,30 @@
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
-- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Fichier `schema.sql` écrit
+- [x] Fichier `seed.sql` avec des données de démonstration
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-…
+Entités conformes au cahier des charges :
+- **users** : utilisateurs du système avec rôles (utilisateur, gestionnaire, administrateur). Clé primaire autoincrement, email unique, mot de passe hashé, contrainte CHECK sur les rôles.
+- **customers** : clients de la glacerie. Clé primaire autoincrement, suppression définitive (pas de suppression logique pour simplifier).
+- **categories** : catégories de parfums. Clé primaire autoincrement.
+- **products** : parfums de glace. Clé primaire autoincrement, clé étrangère vers categories, champ disponible pour gérer les stocks.
+- **orders** : commandes. Clé primaire autoincrement, clés étrangères vers customers et users, contrainte CHECK sur les statuts.
+- **order_lines** : lignes de commande. Clé primaire autoincrement, clés étrangères vers orders et products, contrainte CHECK quantité > 0.
 
-**Difficultés rencontrées :** …
+Choix techniques :
+- Pas d'index d'optimisation pour simplifier (volume de données limité).
+- Suppression définitive (pas de suppression logique) pour simplifier.
+- Timestamps created_at/updated_at sur toutes les tables pour traçabilité.
+- Contraintes CHECK pour valider les rôles et statuts.
+
+**Difficultés rencontrées :** Installation de Composer nécessaire (non présent initialement). Résolu en téléchargeant et installant composer.phar localement.
 
 ---
 
