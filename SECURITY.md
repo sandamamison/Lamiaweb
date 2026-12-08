@@ -80,7 +80,15 @@ When adding pages with third-party scripts, styles, or iframes, **update CSP del
 - Prefer **`flightphp/session`** (already wired) over raw `$_SESSION`.
 - When you add login: regenerate session id after privilege change; use HTTPS in production; set cookie flags appropriately for your deploy.
 - Do not store passwords in plain text; use `password_hash` / `password_verify` (or a maintained auth library).
-- CSRF protection is **not** shipped by default in this minimal skeleton — if you add cookie-session form POSTs that change state, add CSRF (or equivalent) and document it; see Flight security docs.
+- `CsrfMiddleware` validates POST routes registered in the root route group. Every POST form must include the `csrf_token` passed to Twig; routes registered outside that group need equivalent protection.
+
+### LaMia application policy
+
+- Public registration always assigns the least-privileged `utilisateur` role; submitted role values are never trusted.
+- Authenticated users can view customer and post pages. Only `gestionnaire` and `administrateur` can create, edit, or delete customers.
+- Administrators alone can list accounts and change other users' roles; users cannot demote their own administrator account or the final active administrator.
+- Login, registration, logout, and customer mutation forms use the session-backed CSRF token checked by `CsrfMiddleware`.
+- Login and registration regenerate the session ID; logout invalidates the authenticated session data and rotates the CSRF token.
 
 ---
 

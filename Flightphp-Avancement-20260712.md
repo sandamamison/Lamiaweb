@@ -25,10 +25,10 @@
 |---|---|---|---|
 | 1 | Organisation du binôme | Terminé | 7/12/2026 |
 | 2 | Environnement installé | Terminé | 7/12/2026 |
-| 3 | Premier « Hello » avec Flight | Termine | 7/12/2026 |
-| 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
+| 3 | Premier « Hello » avec Flight | Terminé | 7/12/2026 |
+| 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
+| 5 | Modèle de données et base SQLite | Terminé | 8/12/2026 |
+| 6 | Première entité de bout en bout (clients) | Terminé | 8/12/2026 |
 | 7 | Authentification et rôles | À faire | … |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
@@ -79,14 +79,20 @@
 ## Étape 4 : Cahier des charges et note de recherche
 
 - [x] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| S'inscrire et se connecter | Oui | Oui | Oui | Oui |
+| Consulter les clients, produits et commandes | Non | Oui | Oui | Oui |
+| Saisir des commandes | Non | Oui | Oui | Oui |
+| Gérer les clients, produits et commandes | Non | Non | Oui | Oui |
+| Consulter le tableau de bord | Non | Non | Oui | Oui |
+| Modifier son profil et son mot de passe | Non | Oui | Oui | Oui |
+| Gérer les comptes et les rôles | Non | Non | Non | Oui |
 
 **Pistes de recherche traitées :**
 
@@ -120,18 +126,30 @@
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
-- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Fichier `schema.sql` écrit
+- [x] Fichier `seed.sql` avec des données de démonstration
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-…
+Entités conformes au cahier des charges :
+- **users** : utilisateurs du système avec rôles (utilisateur, gestionnaire, administrateur). Clé primaire autoincrement, email unique, mot de passe hashé, contrainte CHECK sur les rôles.
+- **customers** : clients de la glacerie. Clé primaire autoincrement, suppression définitive (pas de suppression logique pour simplifier).
+- **categories** : catégories de parfums. Clé primaire autoincrement.
+- **products** : parfums de glace. Clé primaire autoincrement, clé étrangère vers categories, champ disponible pour gérer les stocks.
+- **orders** : commandes. Clé primaire autoincrement, clés étrangères vers customers et users, contrainte CHECK sur les statuts.
+- **order_lines** : lignes de commande. Clé primaire autoincrement, clés étrangères vers orders et products, contrainte CHECK quantité > 0.
 
-**Difficultés rencontrées :** …
+Choix techniques :
+- Pas d'index d'optimisation pour simplifier (volume de données limité).
+- Suppression définitive (pas de suppression logique) pour simplifier.
+- Timestamps created_at/updated_at sur toutes les tables pour traçabilité.
+- Contraintes CHECK pour valider les rôles et statuts.
+
+**Difficultés rencontrées :** Installation de Composer nécessaire (non présent initialement). Résolu en téléchargeant et installant composer.phar localement.
 
 ---
 
@@ -139,17 +157,21 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Liste | [x] | 8/12/2026 | 4166 |
+| Pagination | [x] | 8/12/2026 | 4166 |
+| Détail | [x] | 8/12/2026 | 4166 |
+| Page 404 pour un identifiant inexistant | [x] | 8/12/2026 | 4166 |
+| Formulaire de création avec validation côté serveur | [x] | 8/12/2026 | 4166 |
+| Modification | [x] | 8/12/2026 | 4166 & 4353 |
+| Suppression avec confirmation | [x] | 8/12/2026 | 4166 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-…
+- **Organisation du code** : Suivi strict du squelette FlightPHP avec CustomerModel (ActiveRecord), CustomerController (injection Engine + SimplePdo), et vues Twig. Routes définies dans routes.php avec convention [Controller::class, 'method'].
+- **Gestion des erreurs** : Validation côté serveur dans le controller avec messages d'erreur affichés dans les formulaires. Page 404 avec halt() pour les IDs inexistants. Vérification isHydrated() après find().
+- **Validation** : Validation des champs obligatoires (nom, prénom) et format de l'email avec filter_var(). Les erreurs sont retournées à la vue pour affichage.
+- **Pagination** : Pagination manuelle côté serveur avec array_slice() (ActiveRecord n'a pas de méthode limit() native).
+- **Suppression** : Confirmation via page intermédiaire (GET) puis suppression effective (POST) pour éviter les suppressions accidentelles.
 
 ---
 
@@ -157,15 +179,23 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Inscription | [x] | 8/12/26 | 4353 |
+| Connexion avec mot de passe haché | [x] | 8/12/26 | 4353 |
+| Déconnexion | [x] | 8/12/26 | 4353 |
+| Protection des pages selon le rôle | [x] | 8/12/2026 | ETU 4166 |
+| Contrôle des droits sur chaque route | [x] | 8/12/2026 | ETU 4166 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+Test réalisé : Accès à /customers sans être connecté. Résultat : Redirection 303 vers /login (middleware AuthMiddleware fonctionne correctement). Le système de protection par rôle est en place avec AuthMiddleware (vérifie authentification) et RoleMiddleware (vérifie rôle spécifique avec hiérarchie).
+
+**Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
+
+- **AuthMiddleware** : Vérifie la présence de user_id en session, redirige vers /login si non connecté. Stocke user_id et user_role dans l'app pour les contrôleurs.
+- **RoleMiddleware** : Vérifie le rôle de l'utilisateur avec une hiérarchie (visiteur < utilisateur < gestionnaire < administrateur). Les rôles supérieurs ont accès aux ressources des rôles inférieurs.
+- **Middlewares spécifiques** : AdminMiddleware et GestionnaireMiddleware héritent de RoleMiddleware avec des rôles prédéfinis pour simplifier l'utilisation.
+- **Application sur les routes** : Les routes /customers sont protégées par AuthMiddleware (nécessitent connexion). Le système permet d'ajouter facilement RoleMiddleware pour des restrictions spécifiques.
+- **Session** : Utilisation de flightphp/session déjà configuré dans services.php.
 
 ---
 
@@ -197,7 +227,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 7/12/26 | 2h30 | Etape 1 jusqu'a Etape 3 | Etape 4 jusqu'a la fin | La difference d'environnement |
+| 8/12/26  | 4h  | Etape 4 jusqu'a Etape 7 | Etape 8 9 | La maquete  |
 
 ---
 
@@ -205,17 +236,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| sandamamison | Installation des environnement sur les 2 pc, la creation du depot, division du travail, Etape 4, les features de connexion et la palette de couleur du site|
+| lastAIZENpr | La partie base de donnees et entites et la partie autorisation |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** le travail d'equipe qui est certes parfois complique
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** surtout au niveau de la maquette et du design
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Les donnees envoyees et la migration avec php
 
 **Points à reprendre avec l'enseignant :** …

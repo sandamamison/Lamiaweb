@@ -1,0 +1,43 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Gestion des comptes — LaMia{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Gestion des comptes</h1>
+    <p class="muted">Les nouvelles inscriptions ont le rôle utilisateur. Seuls les administrateurs peuvent modifier les rôles.</p>
+
+    {% if errors is defined and errors is not empty %}
+    <div role="alert" style="background: #dc3545; color: white; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">
+        {% for error in errors %}
+            <p>{{ error }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <ul class="posts">
+        {% for user in users %}
+            <li>
+                <strong>{{ user.prenom }} {{ user.nom }}</strong>
+                <div class="muted">{{ user.email }} · {{ user.actif ? 'Actif' : 'Inactif' }}</div>
+                {% if current_user.id == user.id %}
+                    <p>Votre rôle : {{ user.role }}</p>
+                {% else %}
+                    <form method="POST" action="{{ base_url }}users/{{ user.id }}/role">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <label for="role-{{ user.id }}">Rôle</label>
+                        <select id="role-{{ user.id }}" name="role">
+                            <option value="utilisateur" {{ user.role == 'utilisateur' ? 'selected' : '' }}>Utilisateur</option>
+                            <option value="gestionnaire" {{ user.role == 'gestionnaire' ? 'selected' : '' }}>Gestionnaire</option>
+                            <option value="administrateur" {{ user.role == 'administrateur' ? 'selected' : '' }}>Administrateur</option>
+                        </select>
+                        <button type="submit">Enregistrer</button>
+                    </form>
+                {% endif %}
+            </li>
+        {% else %}
+            <li>Aucun compte enregistré.</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

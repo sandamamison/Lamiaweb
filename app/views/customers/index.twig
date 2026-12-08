@@ -1,0 +1,45 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Clients — LaMia{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Clients</h1>
+    <p class="muted">Liste des clients de la glacerie</p>
+
+    {% if customers is empty %}
+        <p>Aucun client pour le moment.</p>
+    {% else %}
+        <ul class="posts">
+            {% for customer in customers %}
+                <li>
+                    <a href="{{ base_url }}customers/{{ customer.id }}"><strong>{{ customer.nom }} {{ customer.prenom }}</strong></a>
+                    <div class="muted">
+                        #{{ customer.id }}
+                        {% if customer.email %} · {{ customer.email }}{% endif %}
+                        {% if customer.telephone %} · {{ customer.telephone }}{% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+
+        {% if totalPages > 1 %}
+        <div class="pagination">
+            {% if page > 1 %}
+                <a href="{{ base_url }}customers?page={{ page - 1 }}">← Précédent</a>
+            {% endif %}
+            <span>Page {{ page }} / {{ totalPages }}</span>
+            {% if page < totalPages %}
+                <a href="{{ base_url }}customers?page={{ page + 1 }}">Suivant →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    {% endif %}
+
+    {% if current_user.role in ['gestionnaire', 'administrateur'] %}
+        <p style="margin-top: 1.5rem;">
+            <a href="{{ base_url }}customers/create" style="background: var(--accent); color: white; padding: 0.5rem 1rem; border-radius: 5px;">+ Nouveau client</a>
+        </p>
+    {% endif %}
+</div>
+{% endblock %}

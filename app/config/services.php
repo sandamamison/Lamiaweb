@@ -15,6 +15,8 @@
  */
 
 use App\Utils\Config;
+use App\Utils\AuthService;
+use App\Utils\CsrfToken;
 use App\Utils\DatabaseFactory;
 use Dice\Dice;
 use flight\database\SimplePdo;
@@ -63,6 +65,29 @@ if (DatabaseFactory::isEnabled($config)) {
 }
 
 // ---------------------------------------------------------------------------
+// Session (flightphp/session)
+// ---------------------------------------------------------------------------
+if (ini_set('session.cookie_samesite', 'Lax') === false
+    || ini_set('session.cookie_secure', $config->env() === 'development' ? '0' : '1') === false
+) {
+    throw new RuntimeException('Unable to apply secure session cookie settings.');
+}
+$sessionOptions = [
+    'prefix' => (string) $config->get('session.prefix', 'flight_sess_'),
+    'auto_commit' => true,
+];
+$savePath = $config->get('session.save_path');
+if ($savePath !== null && $savePath !== '') {
+    $sessionOptions['save_path'] = (string) $savePath;
+}
+// Defer session start on CLI
+if (PHP_SAPI === 'cli') {
+    $sessionOptions['start_session'] = false;
+}
+$session = new Session($sessionOptions);
+$csrfToken = new CsrfToken($session);
+
+// ---------------------------------------------------------------------------
 // Twig
 // ---------------------------------------------------------------------------
 $viewsPath = $projectRoot . $ds . 'app' . $ds . 'views';
@@ -84,30 +109,17 @@ $twig->addGlobal('app_env', $config->env());
 $twig->addGlobal('base_url', $config->baseUrl());
 
 // Map Flight render → Twig (single documented view path)
-$app->map('render', function (string $template, array $data = []) use ($app, $twig) {
+$app->map('render', function (string $template, array $data = []) use ($app, $twig, $csrfToken, $session) {
     // Allow "welcome" or "welcome.twig"
     if (substr($template, -5) !== '.twig') {
         $template .= '.twig';
     }
-    $app->response()->write($twig->render($template, $data));
+    $viewData = array_merge([
+        'csrf_token' => $csrfToken->token(),
+        'current_user' => $session->get('user'),
+    ], $data);
+    $app->response()->write($twig->render($template, $viewData));
 });
-
-// ---------------------------------------------------------------------------
-// Session (flightphp/session)
-// ---------------------------------------------------------------------------
-$sessionOptions = [
-    'prefix' => (string) $config->get('session.prefix', 'flight_sess_'),
-    'auto_commit' => true,
-];
-$savePath = $config->get('session.save_path');
-if ($savePath !== null && $savePath !== '') {
-    $sessionOptions['save_path'] = (string) $savePath;
-}
-// Defer session start on CLI
-if (PHP_SAPI === 'cli') {
-    $sessionOptions['start_session'] = false;
-}
-$session = new Session($sessionOptions);
 
 // ---------------------------------------------------------------------------
 // Dice + Engine substitutions (required — see Flight DI docs)
@@ -120,10 +132,12 @@ $substitutions = [
     Config::class => $config,
     Environment::class => $twig,
     Session::class => $session,
+    CsrfToken::class => $csrfToken,
 ];
 
 if ($db instanceof SimplePdo) {
     $substitutions[SimplePdo::class] = $db;
+    $substitutions[AuthService::class] = new AuthService($db, $session, $csrfToken);
 }
 
 $container = $container->addRule('*', [
@@ -134,8 +148,10 @@ $container = $container->addRule('*', [
 $container = $container->addRule(Config::class, ['shared' => true]);
 $container = $container->addRule(Environment::class, ['shared' => true]);
 $container = $container->addRule(Session::class, ['shared' => true]);
+$container = $container->addRule(CsrfToken::class, ['shared' => true]);
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);
+    $container = $container->addRule(AuthService::class, ['shared' => true]);
 }
 
 $app->registerContainerHandler(function ($class, $params) use ($container) {

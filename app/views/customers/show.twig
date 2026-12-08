@@ -1,0 +1,39 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Client #{{ customer.id }} — LaMia{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Client #{{ customer.id }}</h1>
+
+    <p>
+        <strong>Nom :</strong> {{ customer.nom }}<br>
+        <strong>Prénom :</strong> {{ customer.prenom }}<br>
+        {% if customer.email %}
+        <strong>Email :</strong> {{ customer.email }}<br>
+        {% endif %}
+        {% if customer.telephone %}
+        <strong>Téléphone :</strong> {{ customer.telephone }}<br>
+        {% endif %}
+        {% if customer.adresse %}
+        <strong>Adresse :</strong> {{ customer.adresse }}<br>
+        {% endif %}
+        {% if customer.notes %}
+        <strong>Notes :</strong> {{ customer.notes }}<br>
+        {% endif %}
+        <strong>Créé le :</strong> {{ customer.created_at }}<br>
+        <strong>Modifié le :</strong> {{ customer.updated_at }}
+    </p>
+
+    {% if current_user.role in ['gestionnaire', 'administrateur'] %}
+        <p style="margin-top: 1.5rem;">
+            <a href="{{ base_url }}customers/{{ customer.id }}/edit" style="background: var(--accent); color: white; padding: 0.5rem 1rem; border-radius: 5px; margin-right: 0.5rem;">Modifier</a>
+            <a href="{{ base_url }}customers/{{ customer.id }}/delete" style="background: #dc3545; color: white; padding: 0.5rem 1rem; border-radius: 5px;">Supprimer</a>
+        </p>
+    {% endif %}
+
+    <p style="margin-top: 1rem;">
+        <a href="{{ base_url }}customers">← Retour à la liste</a>
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Modifier client #{{ customer.id }} — LaMia{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Modifier client #{{ customer.id }}</h1>
+
+    {% if errors is defined and errors is not empty %}
+    <div style="background: #dc3545; color: white; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">
+        <ul style="margin: 0; padding-left: 1.5rem;">
+            {% for error in errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{{ base_url }}customers/{{ customer.id }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div style="margin-bottom: 1rem;">
+            <label for="nom" style="display: block; margin-bottom: 0.5rem;"><strong>Nom *</strong></label>
+            <input type="text" id="nom" name="nom" required
+                   value="{{ customer.nom }}"
+                   style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label for="prenom" style="display: block; margin-bottom: 0.5rem;"><strong>Prénom *</strong></label>
+            <input type="text" id="prenom" name="prenom" required
+                   value="{{ customer.prenom }}"
+                   style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label for="email" style="display: block; margin-bottom: 0.5rem;">Email</label>
+            <input type="email" id="email" name="email"
+                   value="{{ customer.email }}"
+                   style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label for="telephone" style="display: block; margin-bottom: 0.5rem;">Téléphone</label>
+            <input type="text" id="telephone" name="telephone"
+                   value="{{ customer.telephone }}"
+                   style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label for="adresse" style="display: block; margin-bottom: 0.5rem;">Adresse</label>
+            <textarea id="adresse" name="adresse" rows="3"
+                      style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">{{ customer.adresse }}</textarea>
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label for="notes" style="display: block; margin-bottom: 0.5rem;">Notes</label>
+            <textarea id="notes" name="notes" rows="3"
+                      style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">{{ customer.notes }}</textarea>
+        </div>
+
+        <button type="submit" style="background: var(--accent); color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">Enregistrer les modifications</button>
+    </form>
+
+    <p style="margin-top: 1rem;">
+        <a href="{{ base_url }}customers/{{ customer.id }}">← Annuler</a>
+    </p>
+</div>
+{% endblock %}
