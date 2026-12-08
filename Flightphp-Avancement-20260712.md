@@ -86,7 +86,13 @@
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| S'inscrire et se connecter | Oui | Oui | Oui | Oui |
+| Consulter les clients, produits et commandes | Non | Oui | Oui | Oui |
+| Saisir des commandes | Non | Oui | Oui | Oui |
+| Gérer les clients, produits et commandes | Non | Non | Oui | Oui |
+| Consulter le tableau de bord | Non | Non | Oui | Oui |
+| Modifier son profil et son mot de passe | Non | Oui | Oui | Oui |
+| Gérer les comptes et les rôles | Non | Non | Non | Oui |
 
 **Pistes de recherche traitées :**
 
