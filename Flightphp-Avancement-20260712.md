@@ -212,12 +212,12 @@ Test réalisé : Accès à /customers sans être connecté. Résultat : Redirect
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` expliquant comment installer et lancer le projet
+- [x] Base SQLite créée par script
+- [x] Liste des clients affichée depuis la base
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : https://github.com/sandamamison/Lamiaweb/commit/21460c586c4137733c5c4631960d259c672f08c2 **
 
 ---
 
