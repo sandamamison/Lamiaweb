@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | sandamamison |
+| ETU 1 (numéro étudiant du membre 1) | 4353 |
+| Membre 2 (user git) | lastAIZENpr |
+| ETU 2 (numéro étudiant du membre 2) | 4166 |
+| Contexte choisi (gargote, papeterie, autre) | Glacerie |
+| Nom du projet | LaMia |
+| Adresse du dépôt Git | https://github.com/sandamamison/Lamiaweb |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 1 validé
 
-- [ ] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
-- [ ] Les rôles et la protection des routes fonctionnent
-- [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ ] Le `README` permet de lancer le projet
+- [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [x] Les rôles et la protection des routes fonctionnent
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [x] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** …
 
@@ -53,11 +53,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 8/12/26 | 4166 |
+| Liste des produits avec leur catégorie | [x] | 8/12/26 | 4353 |
+| Détail d'un produit | [x] | 8/12/26 | 4353 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | … | … |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | … | … |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 

@@ -32,6 +32,16 @@ php runway migrate
 
 Cette commande applique les migrations SQLite en attente : tables de l'application, comptes et données de démonstration. Les migrations déjà appliquées ne sont pas rejouées.
 
+### Réinitialiser la base
+
+Pour supprimer toutes les données et recréer le schéma avec les données de démonstration, arrêtez d'abord le serveur et sauvegardez la base, puis lancez depuis la racine du projet :
+
+```bash
+sqlite3 -bail database.sqlite < scripts/reset-database.sql
+```
+
+Cette opération est irréversible et ne prend en charge que SQLite. Elle supprime puis recrée les tables LaMia et les données de démonstration.
+
 ## Lancer le site
 
 ```bash
@@ -42,7 +52,7 @@ Ouvrez ensuite <http://localhost:8000>. Pour arrêter le serveur, utilisez `Ctrl
 
 ## Connexion et fonctionnalités
 
-L'inscription publique crée un compte avec le rôle **utilisateur**. Les pages Clients et Posts nécessitent une connexion. Les rôles **gestionnaire** et **administrateur** peuvent modifier les clients ; seuls les administrateurs peuvent consulter `/users` et attribuer les rôles.
+L'inscription publique crée un compte avec le rôle **utilisateur**. Les pages Produits, Clients et Posts nécessitent une connexion. Les rôles **gestionnaire** et **administrateur** peuvent créer des produits et gérer les clients ; seuls les administrateurs peuvent consulter `/users` et attribuer les rôles.
 
 Pour le premier lancement avec les données de démonstration :
 
