@@ -28,25 +28,53 @@ class ProductController
 
     public function index(): void
     {
-        $productModel = new Product($this->db);
-        $products = [];
+        $query = $this->app->request()->query;
+        $search = trim((string) ($query->q ?? ''));
+        $catFilter = trim((string) ($query->cat ?? ''));
+        $sort = (string) ($query->sort ?? 'nom');
+        $dir = strtoupper((string) ($query->dir ?? 'ASC'));
 
-        foreach ($productModel->with('category')->orderByColumn('nom', 'ASC')->findAll() as $product) {
-            if ($product instanceof Product) {
-                $category = $product->category;
-                $products[] = [
-                    'id' => $product->id,
-                    'nom' => $product->nom,
-                    'description' => $product->description,
-                    'prix_unitaire' => $product->prix_unitaire,
-                    'disponible' => $product->disponible,
-                    'category_nom' => $category instanceof Category ? $category->nom : null,
-                ];
+        $allowedSort = ['nom', 'prix_unitaire', 'stock'];
+        if (!in_array($sort, $allowedSort, true)) {
+            $sort = 'nom';
+        }
+        $dir = $dir === 'ASC' ? 'ASC' : 'DESC';
+
+        $where = 'WHERE p.deleted_at IS NULL';
+        $params = [];
+        if ($search !== '') {
+            $where .= ' AND (p.nom LIKE ? OR p.description LIKE ?)';
+            $params[] = "%$search%";
+            $params[] = "%$search%";
+        }
+        if ($catFilter !== '' && ctype_digit($catFilter)) {
+            $where .= ' AND p.categorie_id = ?';
+            $params[] = (int) $catFilter;
+        }
+
+        $stmt = $this->db->runQuery(
+            "SELECT p.id, p.nom, p.description, p.prix_unitaire, p.disponible, p.stock, c.nom AS category_nom
+             FROM products p LEFT JOIN categories c ON p.categorie_id = c.id
+             $where ORDER BY p.$sort $dir",
+            $params
+        );
+        /** @var array<int,array<string,mixed>> $products */
+        $products = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        $categories = [];
+        foreach ((new Category($this->db))->orderByColumn('nom', 'ASC')->findAll() as $category) {
+            if ($category instanceof Category) {
+                $categories[] = ['id' => $category->id, 'nom' => $category->nom];
             }
         }
 
         $this->app->render('products/index', [
             'products' => $products,
+            'categories' => $categories,
+            'search' => $search,
+            'cat' => $catFilter,
+            'sort' => $sort,
+            'dir' => $dir,
         ]);
     }
 
@@ -66,35 +94,8 @@ class ProductController
             'stock' => trim((string) ($requestData->stock ?? '')),
             'disponible' => !empty($requestData->disponible),
         ];
-        $errors = [];
-
-        if ($data['nom'] === '' || strlen($data['nom']) > 100) {
-            $errors[] = 'Le nom est obligatoire et ne doit pas dépasser 100 caractères.';
-        }
-        if (strlen($data['description']) > 5000) {
-            $errors[] = 'La description ne doit pas dépasser 5000 caractères.';
-        }
-        if (!preg_match('/^\d{1,3}(?:\.\d{1,2})?$/D', $data['prix_unitaire'])
-            || (float) $data['prix_unitaire'] <= 0
-            || (float) $data['prix_unitaire'] > 999.99
-        ) {
-            $errors[] = 'Le prix doit être compris entre 0,01 € et 999,99 € avec deux décimales maximum.';
-        }
-        if ($data['categorie_id'] !== '' && (!ctype_digit($data['categorie_id']) || (int) $data['categorie_id'] < 1)) {
-            $errors[] = 'La catégorie sélectionnée est invalide.';
-        }
+        $errors = $this->validateProduct($data);
         $stock = filter_var($data['stock'], FILTER_VALIDATE_INT);
-        if ($stock === false || $stock < 0) {
-            $errors[] = 'Le stock doit être un nombre entier positif ou nul.';
-        }
-
-        if ($data['categorie_id'] !== '' && ctype_digit($data['categorie_id'])) {
-            $category = new Category($this->db);
-            $category->find((int) $data['categorie_id']);
-            if (!$category->isHydrated()) {
-                $errors[] = 'La catégorie sélectionnée n’existe pas.';
-            }
-        }
 
         if ($errors !== []) {
             $this->renderCreateForm($errors, $data);
@@ -110,6 +111,7 @@ class ProductController
         $product->disponible = $data['disponible'] ? 1 : 0;
         $product->insert();
 
+        $this->app->flash('success', 'Produit créé.');
         $this->app->redirect('/products');
     }
 
@@ -128,7 +130,7 @@ class ProductController
 
         $product = new Product($this->db);
         $product->with('category')->find((int) $id);
-        if (!$product->isHydrated()) {
+        if (!$product->isHydrated() || $product->deleted_at !== null) {
             $this->app->halt(404, 'Produit non trouvé');
             return;
         }
@@ -188,7 +190,7 @@ class ProductController
 
         $product = new Product($this->db);
         $product->find((int) $id);
-        if (!$product->isHydrated()) {
+        if (!$product->isHydrated() || $product->deleted_at !== null) {
             $this->app->halt(404, 'Produit non trouvé');
             return;
         }
@@ -234,7 +236,7 @@ class ProductController
 
         $product = new Product($this->db);
         $product->find((int) $id);
-        if (!$product->isHydrated()) {
+        if (!$product->isHydrated() || $product->deleted_at !== null) {
             $this->app->halt(404, 'Produit non trouvé');
             return;
         }
@@ -248,35 +250,8 @@ class ProductController
             'stock' => trim((string) ($requestData->stock ?? '')),
             'disponible' => !empty($requestData->disponible),
         ];
-        $errors = [];
-
-        if ($data['nom'] === '' || strlen($data['nom']) > 100) {
-            $errors[] = 'Le nom est obligatoire et ne doit pas dépasser 100 caractères.';
-        }
-        if (strlen($data['description']) > 5000) {
-            $errors[] = 'La description ne doit pas dépasser 5000 caractères.';
-        }
-        if (!preg_match('/^\d{1,3}(?:\.\d{1,2})?$/D', $data['prix_unitaire'])
-            || (float) $data['prix_unitaire'] <= 0
-            || (float) $data['prix_unitaire'] > 999.99
-        ) {
-            $errors[] = 'Le prix doit être compris entre 0,01 € et 999,99 € avec deux décimales maximum.';
-        }
-        if ($data['categorie_id'] !== '' && (!ctype_digit($data['categorie_id']) || (int) $data['categorie_id'] < 1)) {
-            $errors[] = 'La catégorie sélectionnée est invalide.';
-        }
+        $errors = $this->validateProduct($data);
         $stock = filter_var($data['stock'], FILTER_VALIDATE_INT);
-        if ($stock === false || $stock < 0) {
-            $errors[] = 'Le stock doit être un nombre entier positif ou nul.';
-        }
-
-        if ($data['categorie_id'] !== '' && ctype_digit($data['categorie_id'])) {
-            $category = new Category($this->db);
-            $category->find((int) $data['categorie_id']);
-            if (!$category->isHydrated()) {
-                $errors[] = 'La catégorie sélectionnée n'existe pas.';
-            }
-        }
 
         if ($errors !== []) {
             $categoryModel = new Category($this->db);
@@ -291,7 +266,7 @@ class ProductController
             }
 
             $this->app->render('products/edit', [
-                'product' => $data,
+                'product' => array_merge($data, ['id' => (int) $id]),
                 'categories' => $categories,
                 'errors' => $errors,
             ]);
@@ -306,6 +281,48 @@ class ProductController
         $product->disponible = $data['disponible'] ? 1 : 0;
         $product->update();
 
+        $this->app->flash('success', 'Produit mis à jour.');
         $this->app->redirect('/products');
+    }
+
+    /**
+     * Validate product data — errors keyed by field name.
+     *
+     * @param array<string,mixed> $data
+     * @return array<string,string>
+     */
+    private function validateProduct(array $data): array
+    {
+        $errors = [];
+
+        if ($data['nom'] === '' || strlen($data['nom']) > 100) {
+            $errors['nom'] = 'Le nom est obligatoire et ne doit pas dépasser 100 caractères.';
+        }
+        if (strlen($data['description']) > 5000) {
+            $errors['description'] = 'La description ne doit pas dépasser 5000 caractères.';
+        }
+        if (!preg_match('/^\d{1,3}(?:\.\d{1,2})?$/D', $data['prix_unitaire'])
+            || (float) $data['prix_unitaire'] <= 0
+            || (float) $data['prix_unitaire'] > 999.99
+        ) {
+            $errors['prix_unitaire'] = 'Le prix doit être compris entre 0,01 € et 999,99 € avec deux décimales maximum.';
+        }
+        if ($data['categorie_id'] !== '' && (!ctype_digit($data['categorie_id']) || (int) $data['categorie_id'] < 1)) {
+            $errors['categorie_id'] = 'La catégorie sélectionnée est invalide.';
+        }
+        $stock = filter_var($data['stock'], FILTER_VALIDATE_INT);
+        if ($stock === false || $stock < 0) {
+            $errors['stock'] = 'Le stock doit être un nombre entier positif ou nul.';
+        }
+
+        if (!isset($errors['categorie_id']) && $data['categorie_id'] !== '' && ctype_digit($data['categorie_id'])) {
+            $category = new Category($this->db);
+            $category->find((int) $data['categorie_id']);
+            if (!$category->isHydrated()) {
+                $errors['categorie_id'] = 'La catégorie sélectionnée n\'existe pas.';
+            }
+        }
+
+        return $errors;
     }
 }

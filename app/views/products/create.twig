@@ -6,16 +6,6 @@
 <div class="card">
     <h1>Créer un produit</h1>
 
-    {% if errors is defined and errors is not empty %}
-        <div role="alert" style="background: #dc3545; color: white; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">
-            <ul style="margin: 0; padding-left: 1.5rem;">
-                {% for error in errors %}
-                    <li>{{ error }}</li>
-                {% endfor %}
-            </ul>
-        </div>
-    {% endif %}
-
     <form method="POST" action="{{ base_url }}products">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
@@ -23,38 +13,43 @@
             <label for="nom"><strong>Nom *</strong></label>
             <input type="text" id="nom" name="nom" maxlength="100" required
                    value="{{ data.nom|default('') }}"
-                   style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+                   style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid {{ errors.nom is defined ? '#dc3545' : 'var(--border)' }}; border-radius: 5px; background: var(--bg); color: var(--text);">
+            {% if errors.nom is defined %}<p role="alert" style="color: #dc3545; margin: 0.3rem 0 0; font-size: 0.9rem;">{{ errors.nom }}</p>{% endif %}
         </div>
 
         <div style="margin-bottom: 1rem;">
             <label for="description">Description</label>
             <textarea id="description" name="description" rows="4" maxlength="5000"
-                      style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">{{ data.description|default('') }}</textarea>
+                      style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid {{ errors.description is defined ? '#dc3545' : 'var(--border)' }}; border-radius: 5px; background: var(--bg); color: var(--text);">{{ data.description|default('') }}</textarea>
+            {% if errors.description is defined %}<p role="alert" style="color: #dc3545; margin: 0.3rem 0 0; font-size: 0.9rem;">{{ errors.description }}</p>{% endif %}
         </div>
 
         <div style="margin-bottom: 1rem;">
             <label for="categorie_id">Catégorie</label>
             <select id="categorie_id" name="categorie_id"
-                    style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+                    style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid {{ errors.categorie_id is defined ? '#dc3545' : 'var(--border)' }}; border-radius: 5px; background: var(--bg); color: var(--text);">
                 <option value="">Sans catégorie</option>
                 {% for category in categories %}
                     <option value="{{ category.id }}" {{ data.categorie_id|default('') == category.id ? 'selected' : '' }}>{{ category.nom }}</option>
                 {% endfor %}
             </select>
+            {% if errors.categorie_id is defined %}<p role="alert" style="color: #dc3545; margin: 0.3rem 0 0; font-size: 0.9rem;">{{ errors.categorie_id }}</p>{% endif %}
         </div>
 
         <div style="margin-bottom: 1rem;">
             <label for="prix_unitaire"><strong>Prix (€) *</strong></label>
             <input type="number" id="prix_unitaire" name="prix_unitaire" min="0.01" max="999.99" step="0.01" required
                    value="{{ data.prix_unitaire|default('') }}"
-                   style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+                   style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid {{ errors.prix_unitaire is defined ? '#dc3545' : 'var(--border)' }}; border-radius: 5px; background: var(--bg); color: var(--text);">
+            {% if errors.prix_unitaire is defined %}<p role="alert" style="color: #dc3545; margin: 0.3rem 0 0; font-size: 0.9rem;">{{ errors.prix_unitaire }}</p>{% endif %}
         </div>
 
         <div style="margin-bottom: 1rem;">
             <label for="stock"><strong>Stock *</strong></label>
             <input type="number" id="stock" name="stock" min="0" step="1" required
                    value="{{ data.stock|default('0') }}"
-                   style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+                   style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid {{ errors.stock is defined ? '#dc3545' : 'var(--border)' }}; border-radius: 5px; background: var(--bg); color: var(--text);">
+            {% if errors.stock is defined %}<p role="alert" style="color: #dc3545; margin: 0.3rem 0 0; font-size: 0.9rem;">{{ errors.stock }}</p>{% endif %}
         </div>
 
         <div style="margin-bottom: 1rem;">

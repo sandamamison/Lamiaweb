@@ -4,55 +4,52 @@
 
 {% block body %}
 <div class="card">
+    <nav class="muted" style="margin-bottom: 1rem;"><a href="{{ base_url }}products">Produits</a> › <a href="{{ base_url }}products/{{ product.id }}">{{ product.nom }}</a> › Modifier</nav>
     <h1>Modifier produit</h1>
 
-    {% if errors is defined and errors is not empty %}
-    <div style="background: #dc3545; color: white; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">
-        <ul style="margin: 0; padding-left: 1.5rem;">
-            {% for error in errors %}
-                <li>{{ error }}</li>
-            {% endfor %}
-        </ul>
-    </div>
-    {% endif %}
-
-    <form method="POST" action="/products/{{ product.id }}">
+    <form method="POST" action="{{ base_url }}products/{{ product.id }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <div style="margin-bottom: 1rem;">
             <label for="nom" style="display: block; margin-bottom: 0.5rem;"><strong>Nom *</strong></label>
-            <input type="text" id="nom" name="nom" required
+            <input type="text" id="nom" name="nom" maxlength="100" required
                    value="{{ product.nom }}"
-                   style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+                   style="width: 100%; padding: 0.5rem; border: 1px solid {{ errors.nom is defined ? '#dc3545' : 'var(--border)' }}; border-radius: 5px; background: var(--bg); color: var(--text);">
+            {% if errors.nom is defined %}<p role="alert" style="color: #dc3545; margin: 0.3rem 0 0; font-size: 0.9rem;">{{ errors.nom }}</p>{% endif %}
         </div>
 
         <div style="margin-bottom: 1rem;">
             <label for="description" style="display: block; margin-bottom: 0.5rem;">Description</label>
-            <textarea id="description" name="description" rows="3"
-                      style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">{{ product.description }}</textarea>
+            <textarea id="description" name="description" rows="3" maxlength="5000"
+                      style="width: 100%; padding: 0.5rem; border: 1px solid {{ errors.description is defined ? '#dc3545' : 'var(--border)' }}; border-radius: 5px; background: var(--bg); color: var(--text);">{{ product.description }}</textarea>
+            {% if errors.description is defined %}<p role="alert" style="color: #dc3545; margin: 0.3rem 0 0; font-size: 0.9rem;">{{ errors.description }}</p>{% endif %}
         </div>
 
         <div style="margin-bottom: 1rem;">
             <label for="prix_unitaire" style="display: block; margin-bottom: 0.5rem;"><strong>Prix unitaire (€) *</strong></label>
             <input type="text" id="prix_unitaire" name="prix_unitaire" required
                    value="{{ product.prix_unitaire }}"
-                   style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+                   style="width: 100%; padding: 0.5rem; border: 1px solid {{ errors.prix_unitaire is defined ? '#dc3545' : 'var(--border)' }}; border-radius: 5px; background: var(--bg); color: var(--text);">
+            {% if errors.prix_unitaire is defined %}<p role="alert" style="color: #dc3545; margin: 0.3rem 0 0; font-size: 0.9rem;">{{ errors.prix_unitaire }}</p>{% endif %}
         </div>
 
         <div style="margin-bottom: 1rem;">
             <label for="categorie_id" style="display: block; margin-bottom: 0.5rem;">Catégorie</label>
             <select id="categorie_id" name="categorie_id"
-                    style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+                    style="width: 100%; padding: 0.5rem; border: 1px solid {{ errors.categorie_id is defined ? '#dc3545' : 'var(--border)' }}; border-radius: 5px; background: var(--bg); color: var(--text);">
                 <option value="">Aucune catégorie</option>
                 {% for category in categories %}
                     <option value="{{ category.id }}" {% if category.id == product.categorie_id %}selected{% endif %}>{{ category.nom }}</option>
                 {% endfor %}
             </select>
+            {% if errors.categorie_id is defined %}<p role="alert" style="color: #dc3545; margin: 0.3rem 0 0; font-size: 0.9rem;">{{ errors.categorie_id }}</p>{% endif %}
         </div>
 
         <div style="margin-bottom: 1rem;">
             <label for="stock" style="display: block; margin-bottom: 0.5rem;"><strong>Stock *</strong></label>
             <input type="number" id="stock" name="stock" required min="0"
                    value="{{ product.stock }}"
-                   style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+                   style="width: 100%; padding: 0.5rem; border: 1px solid {{ errors.stock is defined ? '#dc3545' : 'var(--border)' }}; border-radius: 5px; background: var(--bg); color: var(--text);">
+            {% if errors.stock is defined %}<p role="alert" style="color: #dc3545; margin: 0.3rem 0 0; font-size: 0.9rem;">{{ errors.stock }}</p>{% endif %}
         </div>
 
         <div style="margin-bottom: 1rem;">
@@ -66,7 +63,7 @@
     </form>
 
     <p style="margin-top: 1rem;">
-        <a href="/products">← Annuler</a>
+        <a href="{{ base_url }}products">← Annuler</a>
     </p>
 </div>
 {% endblock %}

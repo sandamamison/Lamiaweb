@@ -4,46 +4,41 @@
 
 {% block body %}
 <div class="card">
+    <nav class="muted" style="margin-bottom: 1rem;"><a href="{{ base_url }}customers">Clients</a> › Nouveau client</nav>
     <h1>Nouveau client</h1>
-
-    {% if errors is defined and errors is not empty %}
-    <div style="background: #dc3545; color: white; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">
-        <ul style="margin: 0; padding-left: 1.5rem;">
-            {% for error in errors %}
-                <li>{{ error }}</li>
-            {% endfor %}
-        </ul>
-    </div>
-    {% endif %}
 
     <form method="POST" action="{{ base_url }}customers">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <div style="margin-bottom: 1rem;">
             <label for="nom" style="display: block; margin-bottom: 0.5rem;"><strong>Nom *</strong></label>
-            <input type="text" id="nom" name="nom" required
+            <input type="text" id="nom" name="nom" maxlength="100" required
                    value="{{ data.nom|default('') }}"
-                   style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+                   style="width: 100%; padding: 0.5rem; border: 1px solid {{ errors.nom is defined ? '#dc3545' : 'var(--border)' }}; border-radius: 5px; background: var(--bg); color: var(--text);">
+            {% if errors.nom is defined %}<p role="alert" style="color: #dc3545; margin: 0.3rem 0 0; font-size: 0.9rem;">{{ errors.nom }}</p>{% endif %}
         </div>
 
         <div style="margin-bottom: 1rem;">
             <label for="prenom" style="display: block; margin-bottom: 0.5rem;"><strong>Prénom *</strong></label>
-            <input type="text" id="prenom" name="prenom" required
+            <input type="text" id="prenom" name="prenom" maxlength="100" required
                    value="{{ data.prenom|default('') }}"
-                   style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+                   style="width: 100%; padding: 0.5rem; border: 1px solid {{ errors.prenom is defined ? '#dc3545' : 'var(--border)' }}; border-radius: 5px; background: var(--bg); color: var(--text);">
+            {% if errors.prenom is defined %}<p role="alert" style="color: #dc3545; margin: 0.3rem 0 0; font-size: 0.9rem;">{{ errors.prenom }}</p>{% endif %}
         </div>
 
         <div style="margin-bottom: 1rem;">
             <label for="email" style="display: block; margin-bottom: 0.5rem;">Email</label>
             <input type="email" id="email" name="email"
                    value="{{ data.email|default('') }}"
-                   style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+                   style="width: 100%; padding: 0.5rem; border: 1px solid {{ errors.email is defined ? '#dc3545' : 'var(--border)' }}; border-radius: 5px; background: var(--bg); color: var(--text);">
+            {% if errors.email is defined %}<p role="alert" style="color: #dc3545; margin: 0.3rem 0 0; font-size: 0.9rem;">{{ errors.email }}</p>{% endif %}
         </div>
 
         <div style="margin-bottom: 1rem;">
             <label for="telephone" style="display: block; margin-bottom: 0.5rem;">Téléphone</label>
-            <input type="text" id="telephone" name="telephone"
+            <input type="text" id="telephone" name="telephone" maxlength="20"
                    value="{{ data.telephone|default('') }}"
-                   style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+                   style="width: 100%; padding: 0.5rem; border: 1px solid {{ errors.telephone is defined ? '#dc3545' : 'var(--border)' }}; border-radius: 5px; background: var(--bg); color: var(--text);">
+            {% if errors.telephone is defined %}<p role="alert" style="color: #dc3545; margin: 0.3rem 0 0; font-size: 0.9rem;">{{ errors.telephone }}</p>{% endif %}
         </div>
 
         <div style="margin-bottom: 1rem;">
