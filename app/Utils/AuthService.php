@@ -80,6 +80,56 @@ class AuthService
         return true;
     }
 
+    public function activeUserIdForEmail(string $email): ?int
+    {
+        $userId = $this->db->fetchField(
+            'SELECT id FROM users WHERE email = ? AND actif = 1 LIMIT 1',
+            [strtolower(trim($email))]
+        );
+
+        return is_numeric($userId) ? (int) $userId : null;
+    }
+
+    public function claimPasswordResetRequest(int $userId, int $cooldown = 300): ?int
+    {
+        $now = time();
+        $statement = $this->db->runQuery(
+            'UPDATE users
+             SET password_reset_requested_at = ?
+             WHERE id = ? AND actif = 1
+               AND (password_reset_requested_at IS NULL OR password_reset_requested_at <= ?)',
+            [$now, $userId, $now - $cooldown]
+        );
+
+        if ($statement->rowCount() > 0) {
+            return 0;
+        }
+
+        $lastRequest = $this->db->fetchField(
+            'SELECT password_reset_requested_at FROM users WHERE id = ? AND actif = 1 LIMIT 1',
+            [$userId]
+        );
+        if (!is_numeric($lastRequest)) {
+            return null;
+        }
+
+        return max(1, (int) $lastRequest + $cooldown - $now);
+    }
+
+    public function resetPassword(int $userId, string $password): bool
+    {
+        if ($this->activeUserIdForId($userId) === null) {
+            return false;
+        }
+
+        $this->db->runQuery(
+            'UPDATE users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+            [password_hash($password, PASSWORD_DEFAULT), $userId]
+        );
+
+        return true;
+    }
+
     /**
      * @return array<string,int|string>|null
      */
@@ -181,5 +231,15 @@ class AuthService
         $this->session->regenerate(true);
         $this->csrfToken->rotate();
         $this->session->set('user', $user);
+    }
+
+    private function activeUserIdForId(int $userId): ?int
+    {
+        $activeUserId = $this->db->fetchField(
+            'SELECT id FROM users WHERE id = ? AND actif = 1 LIMIT 1',
+            [$userId]
+        );
+
+        return is_numeric($activeUserId) ? (int) $activeUserId : null;
     }
 }

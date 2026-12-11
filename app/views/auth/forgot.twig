@@ -1,0 +1,29 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Mot de passe oublié — LaMia{% endblock %}
+
+{% block body %}
+    <div class="card">
+        <h1>Mot de passe oublié</h1>
+        {% if errors is defined and errors is not empty %}
+            <div role="alert" style="background: #dc3545; color: white; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">
+                {% for error in errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% if success is defined %}
+            <p role="status">{{ success }}</p>
+        {% endif %}
+        {% if reset_url is defined and reset_url %}
+            <p><a href="{{ reset_url }}">Ouvrir le lien de réinitialisation</a></p>
+        {% endif %}
+        <form method="POST" action="{{ base_url }}forgot">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" autocomplete="email" required
+                   value="{{ email|default('') }}">
+            <button type="submit">Réinitialiser mon mot de passe</button>
+        </form>
+    </div>
+{% endblock %}

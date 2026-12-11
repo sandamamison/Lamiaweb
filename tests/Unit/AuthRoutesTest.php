@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use App\Controller\AuthController;
 use App\Middleware\AdminMiddleware;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\CsrfMiddleware;
@@ -34,10 +35,27 @@ class AuthRoutesTest extends TestCase
         $registerRoute = $this->findRoute('/register', 'POST');
         $loginRoute = $this->findRoute('/login', 'POST');
         $logoutRoute = $this->findRoute('/logout', 'POST');
+        $forgotRoute = $this->findRoute('/forgot', 'POST');
 
-        foreach ([$registerRoute, $loginRoute, $logoutRoute] as $route) {
+        foreach ([$registerRoute, $loginRoute, $logoutRoute, $forgotRoute] as $route) {
             $this->assertContains(CsrfMiddleware::class, $route->middleware);
         }
+    }
+
+    public function testPasswordResetHasGetAndPostRoutes(): void
+    {
+        $this->assertSame(
+            [AuthController::class, 'showResetPassword'],
+            $this->findRoute('/reset/@token:[a-f0-9]{64}', 'GET')->callback
+        );
+        $this->assertSame(
+            [AuthController::class, 'resetPassword'],
+            $this->findRoute('/reset/@token:[a-f0-9]{64}', 'POST')->callback
+        );
+        $this->assertContains(
+            CsrfMiddleware::class,
+            $this->findRoute('/reset/@token:[a-f0-9]{64}', 'POST')->middleware
+        );
     }
 
     public function testProtectedRoutesHaveTheRequiredRoleMiddleware(): void
