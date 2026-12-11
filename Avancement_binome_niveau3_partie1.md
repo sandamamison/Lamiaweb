@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | sandamamison |
+| ETU 1 (numéro étudiant du membre 1) | 4353 |
+| Membre 2 (user git) | lastAIZENpr |
+| ETU 2 (numéro étudiant du membre 2) | 4166 |
+| Contexte choisi (gargote, papeterie, autre) | glacerie |
+| Nom du projet | LaMia |
+| Adresse du dépôt Git | https://github.com/sandamamison/Lamiaweb |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
