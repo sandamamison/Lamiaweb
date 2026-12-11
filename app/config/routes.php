@@ -13,6 +13,10 @@ use App\Controller\PostController;
 use App\Controller\CustomerController;
 use App\Controller\AuthController;
 use App\Controller\ProductController;
+use App\Controller\OrderController;
+use App\Controller\DashboardController;
+use App\Controller\ProfileController;
+use App\Controller\UserController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\CsrfMiddleware;
@@ -63,7 +67,32 @@ $router->group('', function (Router $router) use ($config) {
             $router->get('/@id:[0-9]+/edit', [CustomerController::class, 'edit']);
             $router->post('/@id:[0-9]+', [CustomerController::class, 'update']);
             $router->get('/@id:[0-9]+/delete', [CustomerController::class, 'delete']);
+            $router->post('/@id:[0-9]+/delete', [CustomerController::class, 'delete']);
+            $router->post('/@id:[0-9]+/destroy', [CustomerController::class, 'destroy'])
+                ->addMiddleware(AdminMiddleware::class);
         }, [AuthMiddleware::class]);
+
+        // Orders
+        $router->group('/orders', function (Router $router) {
+            $router->get('/', [OrderController::class, 'index']);
+            $router->get('/create', [OrderController::class, 'create']);
+            $router->post('/', [OrderController::class, 'store']);
+            $router->get('/@id:[0-9]+', [OrderController::class, 'show']);
+            $router->post('/@id:[0-9]+/status', [OrderController::class, 'updateStatus']);
+        }, [AuthMiddleware::class]);
+
+        // Dashboard (gestionnaire et admin)
+        $router->get('/dashboard', [DashboardController::class, 'index'])
+            ->addMiddleware(AuthMiddleware::class)
+            ->addMiddleware(GestionnaireMiddleware::class);
+
+        // Profile
+        $router->get('/profile', [ProfileController::class, 'show'])
+            ->addMiddleware(AuthMiddleware::class);
+        $router->post('/profile', [ProfileController::class, 'update'])
+            ->addMiddleware(AuthMiddleware::class);
+        $router->post('/profile/password', [ProfileController::class, 'updatePassword'])
+            ->addMiddleware(AuthMiddleware::class);
     }
 
     // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.

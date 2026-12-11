@@ -114,11 +114,20 @@ $app->map('render', function (string $template, array $data = []) use ($app, $tw
     if (substr($template, -5) !== '.twig') {
         $template .= '.twig';
     }
+    // Flash message: read once then clear (shown on the next rendered page)
+    $flash = $session->get('flash');
+    $session->delete('flash');
     $viewData = array_merge([
         'csrf_token' => $csrfToken->token(),
         'current_user' => $session->get('user'),
+        'flash' => $flash,
     ], $data);
     $app->response()->write($twig->render($template, $viewData));
+});
+
+// Helper: $app->flash('success', 'Message') before a redirect
+$app->map('flash', function (string $type, string $message) use ($session) {
+    $session->set('flash', ['type' => $type, 'message' => $message]);
 });
 
 // ---------------------------------------------------------------------------
