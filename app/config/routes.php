@@ -32,6 +32,7 @@ $router->group('', function (Router $router) use ($config) {
         $router->get('/login', [AuthController::class, 'showLogin']);
         $router->post('/login', [AuthController::class, 'login']);
         $router->post('/logout', [AuthController::class, 'logout']);
+        $router->get('/forgot', [AuthController::class, 'showForgotPassword']);
 
         $router->get('/products', [ProductController::class, 'index'], false, 'products')
             ->addMiddleware(AuthMiddleware::class);

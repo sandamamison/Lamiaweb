@@ -128,4 +128,13 @@ class AuthController
             'email' => $email,
         ]);
     }
+
+    public function showForgotPassword(){
+        if ($this->auth->user() !== null) {
+            $this->app->redirect('/customers');
+            return;
+        }
+
+        $this->app->render('auth/forgot');
+    }
 }
