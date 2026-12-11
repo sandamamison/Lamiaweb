@@ -1,0 +1,72 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Modifier produit — LaMia{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Modifier produit</h1>
+
+    {% if errors is defined and errors is not empty %}
+    <div style="background: #dc3545; color: white; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">
+        <ul style="margin: 0; padding-left: 1.5rem;">
+            {% for error in errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/products/{{ product.id }}">
+        <div style="margin-bottom: 1rem;">
+            <label for="nom" style="display: block; margin-bottom: 0.5rem;"><strong>Nom *</strong></label>
+            <input type="text" id="nom" name="nom" required
+                   value="{{ product.nom }}"
+                   style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label for="description" style="display: block; margin-bottom: 0.5rem;">Description</label>
+            <textarea id="description" name="description" rows="3"
+                      style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">{{ product.description }}</textarea>
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label for="prix_unitaire" style="display: block; margin-bottom: 0.5rem;"><strong>Prix unitaire (€) *</strong></label>
+            <input type="text" id="prix_unitaire" name="prix_unitaire" required
+                   value="{{ product.prix_unitaire }}"
+                   style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label for="categorie_id" style="display: block; margin-bottom: 0.5rem;">Catégorie</label>
+            <select id="categorie_id" name="categorie_id"
+                    style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+                <option value="">Aucune catégorie</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if category.id == product.categorie_id %}selected{% endif %}>{{ category.nom }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label for="stock" style="display: block; margin-bottom: 0.5rem;"><strong>Stock *</strong></label>
+            <input type="number" id="stock" name="stock" required min="0"
+                   value="{{ product.stock }}"
+                   style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label>
+                <input type="checkbox" name="disponible" {% if product.disponible %}checked{% endif %}>
+                Disponible à la vente
+            </label>
+        </div>
+
+        <button type="submit" style="background: var(--accent); color: white; padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer;">Enregistrer les modifications</button>
+    </form>
+
+    <p style="margin-top: 1rem;">
+        <a href="/products">← Annuler</a>
+    </p>
+</div>
+{% endblock %}

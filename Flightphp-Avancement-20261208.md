@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | Termine | 8/12/26 |
+| 1 | Produits et catégories | Terminé | 11/12/26 |
 | 2 | Commandes et lignes de commande | À faire | … |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
@@ -56,12 +56,16 @@
 | Tables `Category` et `Product` ajoutées au schéma | [x] | 8/12/26 | 4166 |
 | Liste des produits avec leur catégorie | [x] | 8/12/26 | 4353 |
 | Détail d'un produit | [x] | 8/12/26 | 4353 |
-| Création et modification d'un produit (prix, stock, catégorie) | [x] | 8/12/26 | 4353 |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 8/12/26 | 4353 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 11/12/26 | 4166 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 11/12/26 | 4166 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-
+- **Clé étrangère** : categorie_id dans la table products avec clé étrangère vers categories(id). Contrainte d'intégrité référentielle pour garantir qu'une catégorie référencée existe.
+- **Prix unitaire** : Type DECIMAL(5,2) pour permettre des prix de 0.01 à 999.99€ avec précision de 2 décimales. Validation côté serveur avec regex pour vérifier le format.
+- **Stock** : Type INTEGER positif ou nul pour gérer les quantités disponibles. Validation côté serveur pour s'assurer que c'est un entier >= 0.
+- **Disponible** : BOOLEAN pour activer/désactiver un produit sans le supprimer.
+- **Timestamps** : created_at et updated_at sur toutes les tables pour traçabilité des modifications.
 
 ---
 
