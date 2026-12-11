@@ -6,20 +6,42 @@
 <div class="card">
     <h1>Produits</h1>
     <p class="muted">Parfums de glace disponibles et leurs catégories.</p>
+
+    <form method="GET" action="{{ base_url }}products" id="filterForm" style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+        <input type="text" name="q" id="searchInput" value="{{ search }}" placeholder="Rechercher un produit…"
+               style="flex: 1; min-width: 150px; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+        <select name="cat" style="padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+            <option value="">Toutes les catégories</option>
+            {% for c in categories %}
+                <option value="{{ c.id }}" {{ cat == c.id ? 'selected' : '' }}>{{ c.nom }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" style="background: var(--accent); color: white; padding: 0.5rem 1rem; border: 0; border-radius: 5px; cursor: pointer;">Filtrer</button>
+        {% if search or cat %}
+            <a href="{{ base_url }}products" style="padding: 0.5rem 1rem; color: var(--accent);">Réinitialiser</a>
+        {% endif %}
+    </form>
+
     {% if current_user.role in ['gestionnaire', 'administrateur'] %}
         <p><a href="{{ base_url }}products/create" style="background: var(--accent); color: white; padding: 0.5rem 1rem; border-radius: 5px;">+ Nouveau produit</a></p>
     {% endif %}
 
     {% if products is empty %}
-        <p>Aucun produit n'est enregistré pour le moment.</p>
+        <p style="padding: 1rem; border: 1px dashed var(--border); border-radius: 5px; text-align: center;">
+            Aucun produit trouvé. {% if search or cat %}Essayez d'autres critères.{% endif %}
+        </p>
     {% else %}
         <div style="overflow-x: auto;">
             <table style="width: 100%; border-collapse: collapse; text-align: left;">
                 <thead>
                     <tr>
-                        <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Produit</th>
+                        {% set nextDir = (sort == 'nom' and dir == 'ASC') ? 'DESC' : 'ASC' %}
+                        <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);"><a href="{{ base_url }}products?sort=nom&dir={{ nextDir }}&q={{ search }}&cat={{ cat }}">Produit</a></th>
                         <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Catégorie</th>
-                        <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Prix</th>
+                        {% set nextDir = (sort == 'prix_unitaire' and dir == 'ASC') ? 'DESC' : 'ASC' %}
+                        <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);"><a href="{{ base_url }}products?sort=prix_unitaire&dir={{ nextDir }}&q={{ search }}&cat={{ cat }}">Prix</a></th>
+                        {% set nextDir = (sort == 'stock' and dir == 'ASC') ? 'DESC' : 'ASC' %}
+                        <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);"><a href="{{ base_url }}products?sort=stock&dir={{ nextDir }}&q={{ search }}&cat={{ cat }}">Stock</a></th>
                         <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Disponibilité</th>
                     </tr>
                 </thead>
@@ -43,6 +65,9 @@
                                 {{ product.prix_unitaire|number_format(2, ',', ' ') }} €
                             </td>
                             <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">
+                                {{ product.stock }}
+                            </td>
+                            <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">
                                 {{ product.disponible ? 'Disponible' : 'Indisponible' }}
                             </td>
                         </tr>
@@ -52,4 +77,18 @@
         </div>
     {% endif %}
 </div>
+
+<script nonce="{{ csp_nonce }}">
+// Recherche avec delai : envoie le formulaire 500ms apres la derniere frappe
+(function() {
+    var timer = null;
+    var input = document.getElementById('searchInput');
+    if (input) {
+        input.addEventListener('input', function() {
+            clearTimeout(timer);
+            timer = setTimeout(function() { document.getElementById('filterForm').submit(); }, 500);
+        });
+    }
+})();
+</script>
 {% endblock %}
