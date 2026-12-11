@@ -1,0 +1,38 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Nouveau mot de passe — LaMia{% endblock %}
+
+{% block body %}
+<div class="card">
+    {% if success is defined %}
+        <h1>Mot de passe modifié</h1>
+        <p role="status">Votre nouveau mot de passe a bien été enregistré.</p>
+        <a href="{{ base_url }}login">Se connecter</a>
+    {% else %}
+        <h1>Saisir un nouveau mot de passe</h1>
+
+        {% if errors is defined and errors is not empty %}
+            <div role="alert" style="background: #dc3545; color: white; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">
+                {% for error in errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{{ base_url }}reset/{{ token }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div style="margin-bottom: 1rem;">
+                <label for="password">Nouveau mot de passe</label>
+                <input type="password" id="password" name="password" autocomplete="new-password"
+                       minlength="8" maxlength="72" required>
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label for="password_confirmation">Confirmer le mot de passe</label>
+                <input type="password" id="password_confirmation" name="password_confirmation"
+                       autocomplete="new-password" minlength="8" maxlength="72" required>
+            </div>
+            <button type="submit">Enregistrer le nouveau mot de passe</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

@@ -49,23 +49,23 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Page de demande de réinitialisation | [x] | 11/12/26 | 4353 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 11/12/26 | 4353 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11/12/26 | 4353 |
+| Page de saisie du nouveau mot de passe | [x] | 11/12/26 | 4353 |
+| Jeton à usage unique, invalidé après emploi | [x] | 11/12/26 | 4353 |
+| Message identique que le compte existe ou non | [x] | 11/12/26 | 4353 |
+| Limite du nombre de demandes par adresse ou par période | [x] | 11/12/26 | 4353 |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : 10 minutes, pour limiter le risque d'utilisation malveillante du jeton
+- Jeton stocké en clair ou haché, avec la raison : c'est stocke en clair mais vu le temps d'expiration court, le risque est limite
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : simule
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+Il doit expirer parce que si c'est une autre personne qui n'est pas le proprietaire du compte utilise la fonctionalite et qu'il n'a pas acces or que le proprietaire n'appercois pas qu'il y a quelqu'un qui veut changer son mot de passe ca limitera ce que la mauvaise personne peut faire. Et elle est a usage unique pour eviter qu'une autre personne mal intentionne le change apres que le proprietaire change le mot de passe
 
 ---
 
@@ -155,7 +155,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 1 | deepseek | explication et comment utiliser la generation de token | les fonctions crees si ils sont en raccords avec le projet | La structure et la creation des variables |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

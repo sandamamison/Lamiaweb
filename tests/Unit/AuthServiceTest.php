@@ -8,6 +8,7 @@ use App\Utils\AuthService;
 use App\Utils\Config;
 use App\Utils\CsrfToken;
 use App\Utils\DatabaseFactory;
+use App\Utils\TokenHelper;
 use flight\Session;
 use PDO;
 use PHPUnit\Framework\TestCase;
@@ -39,8 +40,18 @@ class AuthServiceTest extends TestCase
                 prenom VARCHAR(100) NOT NULL,
                 role VARCHAR(20) NOT NULL,
                 actif BOOLEAN DEFAULT 1,
-                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                password_reset_requested_at INTEGER
             )"
+        );
+        $this->db->exec(
+            'CREATE TABLE tokens (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                token VARCHAR(64) NOT NULL UNIQUE,
+                user_id INTEGER,
+                expires_at INTEGER NOT NULL,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            )'
         );
     }
 
@@ -112,6 +123,77 @@ class AuthServiceTest extends TestCase
 
         $this->assertNull($auth->user());
         $this->assertNotSame($oldToken, $csrfToken->token());
+    }
+
+    public function testPasswordResetRequiresAnActiveMatchingAccountAndHashesTheNewPassword(): void
+    {
+        $this->db->runQuery(
+            'INSERT INTO users (email, password_hash, nom, prenom, role, actif) VALUES (?, ?, ?, ?, ?, ?)',
+            ['reset@example.com', password_hash('old-password', PASSWORD_DEFAULT), 'Reset', 'User', 'utilisateur', 1]
+        );
+        $this->db->runQuery(
+            'INSERT INTO users (email, password_hash, nom, prenom, role, actif) VALUES (?, ?, ?, ?, ?, ?)',
+            ['inactive@example.com', password_hash('old-password', PASSWORD_DEFAULT), 'Inactive', 'User', 'utilisateur', 0]
+        );
+
+        $session = $this->newSession('password-reset');
+        $auth = new AuthService($this->db, $session, new CsrfToken($session));
+        $userId = $auth->activeUserIdForEmail(' RESET@example.com ');
+
+        $this->assertIsInt($userId);
+        $this->assertNull($auth->activeUserIdForEmail('missing@example.com'));
+        $this->assertNull($auth->activeUserIdForEmail('inactive@example.com'));
+        $this->assertTrue($auth->resetPassword($userId, 'new-password'));
+        $this->assertFalse($auth->resetPassword($userId + 1, 'new-password'));
+
+        $passwordHash = $this->db->fetchField('SELECT password_hash FROM users WHERE id = ?', [$userId]);
+        $this->assertIsString($passwordHash);
+        $this->assertTrue(password_verify('new-password', $passwordHash));
+        $this->assertFalse(password_verify('old-password', $passwordHash));
+    }
+
+    public function testPasswordResetRequestsHaveAFiveMinuteCooldownPerAccount(): void
+    {
+        $this->db->runQuery(
+            'INSERT INTO users (email, password_hash, nom, prenom, role, actif) VALUES (?, ?, ?, ?, ?, ?)',
+            ['cooldown@example.com', password_hash('old-password', PASSWORD_DEFAULT), 'Cooldown', 'User', 'utilisateur', 1]
+        );
+        $session = $this->newSession('password-reset-cooldown');
+        $auth = new AuthService($this->db, $session, new CsrfToken($session));
+        $userId = $auth->activeUserIdForEmail('cooldown@example.com');
+
+        $this->assertIsInt($userId);
+        $this->assertSame(0, $auth->claimPasswordResetRequest($userId));
+        $this->assertSame(300, $auth->claimPasswordResetRequest($userId));
+
+        $this->db->runQuery(
+            'UPDATE users SET password_reset_requested_at = ? WHERE id = ?',
+            [time() - 299, $userId]
+        );
+        $this->assertSame(1, $auth->claimPasswordResetRequest($userId));
+
+        $this->db->runQuery(
+            'UPDATE users SET password_reset_requested_at = ? WHERE id = ?',
+            [time() - 301, $userId]
+        );
+        $this->assertSame(0, $auth->claimPasswordResetRequest($userId));
+        $this->assertNull($auth->claimPasswordResetRequest($userId + 1));
+    }
+
+    public function testResetTokensAreUserBoundExpiringAndInvalidatedAfterReset(): void
+    {
+        $tokenHelper = new TokenHelper($this->db);
+        $token = $tokenHelper->generate(12);
+
+        $this->assertTrue($tokenHelper->verify($token));
+        $this->assertSame(12, $tokenHelper->userIdForValidToken($token));
+
+        $expiredToken = $tokenHelper->generate(12, -1);
+        $this->assertFalse($tokenHelper->verify($expiredToken));
+
+        $tokenHelper->invalidateForUser(12);
+        $this->assertFalse($tokenHelper->verify($token));
+        $this->assertFalse($tokenHelper->verify($expiredToken));
     }
 
     public function testRoleChangesRequireAdminAndPreventSelfDemotion(): void
