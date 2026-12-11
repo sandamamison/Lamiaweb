@@ -88,7 +88,39 @@ class AuthController
             return;
         }
 
-        $this->app->redirect('/customers');
+        $userId = $this->auth->userIdForEmail($email);
+        if ($userId === null) {
+            throw new \RuntimeException('Le compte inscrit est introuvable après sa création.');
+        }
+
+        $token = $this->tokenHelper->generate($userId, 86400, 'email_verification');
+        $verifyUrl = $this->config->baseUrl() . "verify-email/{$token}";
+        $this->tokenHelper->simulateMail(
+            $email,
+            'Veuillez vérifier votre adresse email',
+            "Merci de votre inscription.\nCliquez sur ce lien pour vérifier votre email :\n{$verifyUrl}",
+            __DIR__ . '/../../app/log'
+        );
+
+        $this->app->render('auth/register', [
+            'success' => 'Inscription créée. Utilisez le lien envoyé pour vérifier votre adresse avant de vous connecter.',
+            'debug_verify_url' => $this->config->isDebug() ? $verifyUrl : null,
+            'email' => $email,
+        ]);
+    }
+
+    public function verifyEmail(string $token): void
+    {
+        $userId = $this->tokenHelper->userIdForValidToken($token, 'email_verification');
+        if ($userId === null || !$this->auth->verifyEmail($userId)) {
+            $this->app->render('auth/email-verification', [
+                'error' => 'Ce lien de vérification est invalide, expiré ou déjà utilisé.',
+            ]);
+            return;
+        }
+
+        $this->tokenHelper->invalidateForUser($userId, 'email_verification');
+        $this->app->render('auth/email-verification', ['success' => true]);
     }
 
     public function showLogin(): void

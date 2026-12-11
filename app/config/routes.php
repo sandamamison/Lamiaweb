@@ -30,6 +30,7 @@ $router->group('', function (Router $router) use ($config) {
     if (DatabaseFactory::isEnabled($config)) {
         $router->get('/register', [AuthController::class, 'showRegister']);
         $router->post('/register', [AuthController::class, 'register']);
+        $router->get('/verify-email/@token:[a-f0-9]{64}', [AuthController::class, 'verifyEmail']);
         $router->get('/login', [AuthController::class, 'showLogin']);
         $router->post('/login', [AuthController::class, 'login']);
         $router->post('/logout', [AuthController::class, 'logout']);

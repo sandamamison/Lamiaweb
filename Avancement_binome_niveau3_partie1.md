@@ -73,8 +73,8 @@ Il doit expirer parce que si c'est une autre personne qui n'est pas le proprieta
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/26 | 4353 |
+| Lien de vérification envoyé à l'inscription | [x] | 11/12/26 | 4353 |
 | Renvoi possible du lien | [ ] | … | … |
 | Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
 | Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |

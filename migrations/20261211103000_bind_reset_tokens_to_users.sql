@@ -1,1 +1,3 @@
 ALTER TABLE tokens ADD COLUMN user_id INTEGER;
+
+ALTER TABLE tokens DROP COLUMN user_id;

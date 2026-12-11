@@ -42,6 +42,14 @@ class AuthRoutesTest extends TestCase
         }
     }
 
+    public function testEmailVerificationRouteUsesAuthController(): void
+    {
+        $this->assertSame(
+            [AuthController::class, 'verifyEmail'],
+            $this->findRoute('/verify-email/@token:[a-f0-9]{64}', 'GET')->callback
+        );
+    }
+
     public function testPasswordResetHasGetAndPostRoutes(): void
     {
         $this->assertSame(
