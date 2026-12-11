@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Utils\AuthService;
 use flight\Engine;
+use App\Utils\TokenHelper;
 
 class AuthController
 {
@@ -17,11 +18,14 @@ class AuthController
 
     /**
      * @param Engine<object> $app
+     * @param AuthService $auth
+     * @param TokenHelper $tokenHelper
      */
-    public function __construct(Engine $app, AuthService $auth)
+    public function __construct(Engine $app, AuthService $auth, TokenHelper $tokenHelper)
     {
         $this->app = $app;
         $this->auth = $auth;
+        $this->tokenHelper = $tokenHelper;
     }
 
     public function showRegister(): void
@@ -136,5 +140,9 @@ class AuthController
         }
 
         $this->app->render('auth/forgot');
+    }
+
+    public function sendreset(){
+        $token = $this->tokenHelper->generate(3600);
     }
 }

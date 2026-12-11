@@ -2,23 +2,30 @@
 
 namespace App\Utils;
 
-use PDO;
+use flight\database\SimplePdo;
 
 class TokenHelper
 {
-    public static function generateToken(PDO $pdo, int $expiration = 3600):string
+    public function __construct(private SimplePdo $db)
+    {
+    }
+
+    public function generate(int $expires = 3600): string
     {
         $token = bin2hex(random_bytes(32));
-        $stmt = $pdo->prepare("INSERT INTO tokens(token, expires_at) VALUES (?, ?)");
-        $stmt->execute([$token, time() + $expiration]);
+        $this->db->run(
+            "INSERT INTO tokens (token, expires_at) VALUES (?, ?)",
+            [$token, time() + $expires]
+        );
         return $token;
     }
 
-    public static function verify(PDO $pdo, string $token): bool
+    public function verify(string $token): bool
     {
-        $stmt = $pdo->prepare("SELECT expires_at FROM tokens WHERE token = ?");
-        $stmt->execute([$token]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = $this->db->fetchOne(
+            "SELECT expires_at FROM tokens WHERE token = ?",
+            [$token]
+        );
         return $row && $row['expires_at'] >= time();
     }
 }

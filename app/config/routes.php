@@ -21,6 +21,7 @@ use App\Middleware\GestionnaireMiddleware;
 use App\Middleware\AdminMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
+use App\Utils\TokenHelper;
 
 $router->group('', function (Router $router) use ($config) {
     $router->get('/', [HomeController::class, 'index']);
@@ -33,6 +34,7 @@ $router->group('', function (Router $router) use ($config) {
         $router->post('/login', [AuthController::class, 'login']);
         $router->post('/logout', [AuthController::class, 'logout']);
         $router->get('/forgot', [AuthController::class, 'showForgotPassword']);
+        $router->post('/forgot', [AuthController::class, 'sendreset']);
 
         $router->get('/products', [ProductController::class, 'index'], false, 'products')
             ->addMiddleware(AuthMiddleware::class);

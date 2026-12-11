@@ -50,7 +50,7 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Page de demande de réinitialisation | [x] | 11/12/26 | 4353 |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 11/12/26 | 4353 |
 | Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
 | Page de saisie du nouveau mot de passe | [ ] | … | … |
 | Jeton à usage unique, invalidé après emploi | [ ] | … | … |
