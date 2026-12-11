@@ -51,7 +51,7 @@
 |---|---|---|---|
 | Page de demande de réinitialisation | [x] | 11/12/26 | 4353 |
 | Jeton aléatoire stocké avec une date d'expiration | [x] | 11/12/26 | 4353 |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11/12/26 | 4353 |
 | Page de saisie du nouveau mot de passe | [ ] | … | … |
 | Jeton à usage unique, invalidé après emploi | [ ] | … | … |
 | Message identique que le compte existe ou non | [ ] | … | … |

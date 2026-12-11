@@ -142,7 +142,26 @@ class AuthController
         $this->app->render('auth/forgot');
     }
 
-    public function sendreset(){
+    public function sendreset(): void
+    {
+        $email = $this->app->request()->data->email;
         $token = $this->tokenHelper->generate(3600);
+        $config = $this->app->get('config');
+        $resetUrl = $config->baseUrl() . "reset/{$token}";
+
+        // Simulation : écrire dans le journal
+        $logFile = __DIR__ . '/../../app/log/mail_simulated.log';
+        file_put_contents(
+            $logFile,
+            date('Y-m-d H:i:s') . " To: {$email} | Reset URL: {$resetUrl}\n",
+            FILE_APPEND
+        );
+
+        // Affichage en mode développement (pratique pour les tests)
+        if ($config->isDebug()) {
+            $this->app->json(['message' => 'Lien de réinitialisation envoyé (simulé)', 'debug_url' => $resetUrl]);
+        } else {
+            $this->app->json(['message' => 'Lien de réinitialisation envoyé']);
+        }
     }
 }
