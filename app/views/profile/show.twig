@@ -1,0 +1,104 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Mon profil — LaMia{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Mon profil</h1>
+
+    {% if success is defined %}
+        <div role="status" style="background: #198754; color: white; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">{{ success }}</div>
+    {% endif %}
+
+    {% if errors is defined and errors is not empty %}
+        <div role="alert" style="background: #dc3545; color: white; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">
+            <ul style="margin: 0; padding-left: 1.5rem;">
+                {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form method="POST" action="{{ base_url }}profile" id="profileForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div style="margin-bottom: 1rem;">
+            <label for="nom"><strong>Nom *</strong></label>
+            <input type="text" id="nom" name="nom" maxlength="100" required
+                   value="{{ user.nom }}"
+                   style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label for="prenom"><strong>Prénom *</strong></label>
+            <input type="text" id="prenom" name="prenom" maxlength="100" required
+                   value="{{ user.prenom }}"
+                   style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label for="email"><strong>Email *</strong></label>
+            <input type="email" id="email" name="email" maxlength="255" required
+                   value="{{ user.email }}"
+                   style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+        </div>
+
+        <p class="muted">Rôle : {{ user.role }} (non modifiable)</p>
+
+        <button type="submit" id="profileBtn" style="background: var(--accent); color: white; padding: 0.6rem 1rem; border: 0; border-radius: 5px; cursor: pointer;">Enregistrer</button>
+    </form>
+</div>
+
+<div class="card">
+    <h1>Changer le mot de passe</h1>
+
+    {% if passwordSuccess is defined %}
+        <div role="status" style="background: #198754; color: white; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">{{ passwordSuccess }}</div>
+    {% endif %}
+
+    {% if passwordErrors is defined and passwordErrors is not empty %}
+        <div role="alert" style="background: #dc3545; color: white; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">
+            <ul style="margin: 0; padding-left: 1.5rem;">
+                {% for error in passwordErrors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form method="POST" action="{{ base_url }}profile/password" id="passwordForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div style="margin-bottom: 1rem;">
+            <label for="current_password"><strong>Mot de passe actuel *</strong></label>
+            <input type="password" id="current_password" name="current_password" autocomplete="current-password" required
+                   style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label for="new_password"><strong>Nouveau mot de passe *</strong></label>
+            <input type="password" id="new_password" name="new_password" minlength="8" maxlength="72" autocomplete="new-password" required
+                   style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label for="new_password_confirmation"><strong>Confirmer le nouveau mot de passe *</strong></label>
+            <input type="password" id="new_password_confirmation" name="new_password_confirmation" minlength="8" maxlength="72" autocomplete="new-password" required
+                   style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+        </div>
+
+        <button type="submit" id="passwordBtn" style="background: var(--accent); color: white; padding: 0.6rem 1rem; border: 0; border-radius: 5px; cursor: pointer;">Changer le mot de passe</button>
+    </form>
+</div>
+
+<script nonce="{{ csp_nonce }}">
+(function() {
+    ['profileForm', 'passwordForm'].forEach(function(formId) {
+        var form = document.getElementById(formId);
+        if (form) {
+            form.addEventListener('submit', function() {
+                var btn = form.querySelector('button[type="submit"]');
+                if (btn) { btn.disabled = true; btn.textContent = 'Envoi en cours…'; }
+            });
+        }
+    });
+})();
+</script>
+{% endblock %}
