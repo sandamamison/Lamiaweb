@@ -1,0 +1,75 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Tableau de bord — LaMia{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Tableau de bord</h1>
+    <p class="muted">Activité de la glacerie sur les {{ period }} derniers jours.</p>
+
+    <div style="margin-bottom: 1.5rem;">
+        <span class="muted">Période :</span>
+        {% for p in [7, 30, 90] %}
+            <a href="{{ base_url }}dashboard?period={{ p }}"
+               style="padding: 0.3rem 0.7rem; border-radius: 5px; {{ period == p ? 'background: var(--accent); color: white;' : 'border: 1px solid var(--border);' }}">
+                {{ p }} jours
+            </a>
+        {% endfor %}
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+        <div style="background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; text-align: center;">
+            <div style="font-size: 2rem; font-weight: 700; color: var(--accent);">{{ todayCount }}</div>
+            <div class="muted">Commandes du jour</div>
+        </div>
+        <div style="background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; text-align: center;">
+            <div style="font-size: 2rem; font-weight: 700; color: #198754;">{{ revenue|number_format(2, ',', ' ') }} €</div>
+            <div class="muted">Chiffre d'affaires ({{ period }} j)</div>
+        </div>
+        <div style="background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; text-align: center;">
+            <div style="font-size: 2rem; font-weight: 700; color: #ffc107;">{{ pendingCount }}</div>
+            <div class="muted">Commandes en attente</div>
+        </div>
+    </div>
+
+    <h2 style="font-size: 1.2rem;">Évolution du chiffre d'affaires</h2>
+    {% if revenueByDay is empty %}
+        <p class="muted">Aucune commande livrée sur la période.</p>
+    {% else %}
+        {% set maxTotal = 0 %}
+        {% for row in revenueByDay %}
+            {% if row.daily_total > maxTotal %}{% set maxTotal = row.daily_total %}{% endif %}
+        {% endfor %}
+        <div style="margin-top: 1rem;">
+            {% for row in revenueByDay %}
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
+                    <span class="muted" style="width: 90px; font-size: 0.85rem;">{{ row.day }}</span>
+                    <div style="flex: 1; background: var(--border); border-radius: 4px; height: 18px; overflow: hidden;">
+                        <div style="background: var(--accent); height: 100%; width: {{ maxTotal > 0 ? (row.daily_total / maxTotal * 100)|round(1) : 0 }}%;"></div>
+                    </div>
+                    <span style="font-size: 0.85rem; width: 80px; text-align: right;">{{ row.daily_total|number_format(2, ',', ' ') }} €</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <h2 style="font-size: 1.2rem; margin-top: 1.5rem;">Répartition par statut</h2>
+    {% if statusCounts is empty %}
+        <p class="muted">Aucune commande sur la période.</p>
+    {% else %}
+        {% set totalOrders = 0 %}
+        {% for row in statusCounts %}{% set totalOrders = totalOrders + row.nb %}{% endfor %}
+        <div style="margin-top: 1rem;">
+            {% for row in statusCounts %}
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
+                    <span style="width: 110px; font-size: 0.85rem;">{{ row.statut|replace({'_': ' '})|capitalize }}</span>
+                    <div style="flex: 1; background: var(--border); border-radius: 4px; height: 18px; overflow: hidden;">
+                        <div style="background: {% if row.statut == 'livree' %}#198754{% elseif row.statut == 'annulee' %}#dc3545{% elseif row.statut == 'prete' %}#0d6efd{% elseif row.statut == 'en_preparation' %}#ffc107{% else %}#6c757d{% endif %}; height: 100%; width: {{ totalOrders > 0 ? (row.nb / totalOrders * 100)|round(1) : 0 }}%;"></div>
+                    </div>
+                    <span style="font-size: 0.85rem; width: 40px; text-align: right;">{{ row.nb }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
