@@ -47,6 +47,7 @@ CREATE TABLE customers (
     telephone VARCHAR(20),
     adresse TEXT,
     notes TEXT,
+    deleted_at DATETIME DEFAULT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -66,6 +67,7 @@ CREATE TABLE products (
     categorie_id INTEGER,
     disponible BOOLEAN DEFAULT 1,
     stock INTEGER NOT NULL CHECK(stock >= 0),
+    deleted_at DATETIME DEFAULT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (categorie_id) REFERENCES categories(id)
@@ -78,6 +80,7 @@ CREATE TABLE orders (
     statut VARCHAR(20) NOT NULL DEFAULT 'en_attente' CHECK(statut IN ('en_attente', 'en_preparation', 'prete', 'livree', 'annulee')),
     total DECIMAL(10,2) NOT NULL,
     notes TEXT,
+    deleted_at DATETIME DEFAULT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (customer_id) REFERENCES customers(id),
@@ -144,7 +147,9 @@ INSERT INTO posts (title, content, created_at, updated_at) VALUES
 INSERT INTO _migrations (name, applied_at) VALUES
 ('20240803000000_create_posts.sql', datetime('now')),
 ('20241208000000_create_schema.sql', datetime('now')),
-('20241208000001_seed_data.sql', datetime('now'));
+('20241208000001_seed_data.sql', datetime('now')),
+('20241211000001_add_products_stock.sql', datetime('now')),
+('20241211000000_add_deleted_at.sql', datetime('now'));
 
 COMMIT;
 PRAGMA foreign_keys = ON;

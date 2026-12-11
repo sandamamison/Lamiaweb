@@ -4,6 +4,7 @@
 
 {% block body %}
 <div class="card">
+    <nav class="muted" style="margin-bottom: 1rem;"><a href="{{ base_url }}customers">Clients</a> › Client #{{ customer.id }}</nav>
     <h1>Client #{{ customer.id }}</h1>
 
     <p>
@@ -28,7 +29,7 @@
     {% if current_user.role in ['gestionnaire', 'administrateur'] %}
         <p style="margin-top: 1.5rem;">
             <a href="{{ base_url }}customers/{{ customer.id }}/edit" style="background: var(--accent); color: white; padding: 0.5rem 1rem; border-radius: 5px; margin-right: 0.5rem;">Modifier</a>
-            <a href="{{ base_url }}customers/{{ customer.id }}/delete" style="background: #dc3545; color: white; padding: 0.5rem 1rem; border-radius: 5px;">Supprimer</a>
+            <a href="{{ base_url }}customers/{{ customer.id }}/delete" style="background: #dc3545; color: white; padding: 0.5rem 1rem; border-radius: 5px;">Archiver</a>
         </p>
     {% endif %}
 

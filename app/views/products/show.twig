@@ -4,6 +4,7 @@
 
 {% block body %}
 <div class="card">
+    <nav class="muted" style="margin-bottom: 1rem;"><a href="{{ base_url }}products">Produits</a> › {{ product.nom }}</nav>
     <h1>{{ product.nom }}</h1>
 
     {% if product.description %}
