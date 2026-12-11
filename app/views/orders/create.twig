@@ -1,0 +1,86 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Nouvelle commande — LaMia{% endblock %}
+
+{% block body %}
+<div class="card">
+    <nav class="muted" style="margin-bottom: 1rem;"><a href="{{ base_url }}orders">Commandes</a> › Nouvelle commande</nav>
+    <h1>Créer une commande</h1>
+
+    {% if errors is defined and errors is not empty %}
+        <div role="alert" style="background: #dc3545; color: white; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">
+            <ul style="margin: 0; padding-left: 1.5rem;">
+                {% for error in errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form method="POST" action="{{ base_url }}orders" id="orderForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div style="margin-bottom: 1rem;">
+            <label for="customer_id"><strong>Client *</strong></label>
+            <select id="customer_id" name="customer_id" required
+                    style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+                <option value="">— Choisir un client —</option>
+                {% for c in customers %}
+                    <option value="{{ c.id }}" {{ data.customer_id|default('') == c.id ? 'selected' : '' }}>{{ c.nom }} {{ c.prenom }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" rows="2"
+                      style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">{{ data.notes|default('') }}</textarea>
+        </div>
+
+        <h2 style="font-size: 1.1rem; margin-top: 1.5rem;">Lignes de commande</h2>
+        <div id="lines-container">
+            {% set lineCount = data.product_id|default([''])|length %}
+            {% for i in 0..max(lineCount - 1, 0) %}
+            <div class="order-line" style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <select name="product_id[]" required style="flex: 2; min-width: 150px; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+                    <option value="">— Produit —</option>
+                    {% for p in products %}
+                        <option value="{{ p.id }}" data-price="{{ p.prix_unitaire }}" {{ data.product_id[i]|default('') == p.id ? 'selected' : '' }}>{{ p.nom }} ({{ p.prix_unitaire|number_format(2, ',', ' ') }} €)</option>
+                    {% endfor %}
+                </select>
+                <input type="number" name="quantite[]" min="1" value="{{ data.quantite[i]|default('1') }}" required placeholder="Qté"
+                       style="flex: 1; min-width: 70px; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+            </div>
+            {% endfor %}
+        </div>
+
+        <button type="button" id="addLineBtn" style="background: none; border: 1px dashed var(--border); color: var(--accent); padding: 0.4rem 0.8rem; border-radius: 5px; cursor: pointer; margin-bottom: 1rem;">+ Ajouter une ligne</button>
+
+        <div style="margin-top: 1rem;">
+            <button type="submit" id="submitBtn" style="background: var(--accent); color: white; padding: 0.6rem 1rem; border: 0; border-radius: 5px; cursor: pointer;">Créer la commande</button>
+            <a href="{{ base_url }}orders" style="margin-left: 0.75rem;">Annuler</a>
+        </div>
+    </form>
+</div>
+
+<script nonce="{{ csp_nonce }}">
+(function() {
+    var container = document.getElementById('lines-container');
+    document.getElementById('addLineBtn').addEventListener('click', function() {
+        var first = container.querySelector('.order-line');
+        if (first) {
+            var clone = first.cloneNode(true);
+            clone.querySelectorAll('select').forEach(function(s) { s.selectedIndex = 0; });
+            clone.querySelectorAll('input').forEach(function(i) { i.value = '1'; });
+            container.appendChild(clone);
+        }
+    });
+    // Anti double-envoi
+    document.getElementById('orderForm').addEventListener('submit', function() {
+        var btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Envoi en cours…';
+    });
+})();
+</script>
+{% endblock %}

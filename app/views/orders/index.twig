@@ -1,0 +1,101 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Commandes — LaMia{% endblock %}
+
+{% block body %}
+<div class="card">
+    <h1>Commandes</h1>
+    <p class="muted">Liste des commandes de la glacerie.</p>
+
+    <form method="GET" action="{{ base_url }}orders" id="filterForm" style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+        <input type="text" name="q" id="searchInput" value="{{ search }}" placeholder="Rechercher (n°, client)…"
+               style="flex: 1; min-width: 150px; padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+        <select name="statut" style="padding: 0.5rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
+            <option value="">Tous les statuts</option>
+            {% for s in ['en_attente', 'en_preparation', 'prete', 'livree', 'annulee'] %}
+                <option value="{{ s }}" {{ statut == s ? 'selected' : '' }}>{{ s|replace({'_': ' '})|capitalize }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" style="background: var(--accent); color: white; padding: 0.5rem 1rem; border: 0; border-radius: 5px; cursor: pointer;">Filtrer</button>
+        {% if search or statut %}
+            <a href="{{ base_url }}orders" style="padding: 0.5rem 1rem; color: var(--accent);">Réinitialiser</a>
+        {% endif %}
+    </form>
+
+    {% if current_user.role in ['gestionnaire', 'administrateur'] or current_user.role == 'utilisateur' %}
+        <p><a href="{{ base_url }}orders/create" style="background: var(--accent); color: white; padding: 0.5rem 1rem; border-radius: 5px;">+ Nouvelle commande</a></p>
+    {% endif %}
+
+    {% if orders is empty %}
+        <p style="padding: 1rem; border: 1px dashed var(--border); border-radius: 5px; text-align: center;">
+            Aucune commande trouvée. {% if search or statut %}Essayez d'autres critères de recherche.{% endif %}
+        </p>
+    {% else %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr>
+                        {% set nextDir = (sort == 'id' and dir == 'DESC') ? 'ASC' : 'DESC' %}
+                        <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);"><a href="{{ base_url }}orders?sort=id&dir={{ nextDir }}&q={{ search }}&statut={{ statut }}">N°</a></th>
+                        <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Client</th>
+                        {% set nextDir = (sort == 'statut' and dir == 'ASC') ? 'DESC' : 'ASC' %}
+                        <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);"><a href="{{ base_url }}orders?sort=statut&dir={{ nextDir }}&q={{ search }}&statut={{ statut }}">Statut</a></th>
+                        {% set nextDir = (sort == 'total' and dir == 'DESC') ? 'ASC' : 'DESC' %}
+                        <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);"><a href="{{ base_url }}orders?sort=total&dir={{ nextDir }}&q={{ search }}&statut={{ statut }}">Total</a></th>
+                        {% set nextDir = (sort == 'created_at' and dir == 'DESC') ? 'ASC' : 'DESC' %}
+                        <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);"><a href="{{ base_url }}orders?sort=created_at&dir={{ nextDir }}&q={{ search }}&statut={{ statut }}">Date</a></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">
+                                <a href="{{ base_url }}orders/{{ order.id }}">#{{ order.id }}</a>
+                            </td>
+                            <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">{{ order.client_nom }} {{ order.client_prenom }}</td>
+                            <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">
+                                <span style="padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 0.85rem;
+                                    {% if order.statut == 'livree' %}background: #198754; color: white;
+                                    {% elseif order.statut == 'annulee' %}background: #dc3545; color: white;
+                                    {% elseif order.statut == 'prete' %}background: #0d6efd; color: white;
+                                    {% elseif order.statut == 'en_preparation' %}background: #ffc107; color: #000;
+                                    {% else %}background: #6c757d; color: white;{% endif %}">
+                                    {{ order.statut|replace({'_': ' '})|capitalize }}
+                                </span>
+                            </td>
+                            <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">{{ order.total|number_format(2, ',', ' ') }} €</td>
+                            <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">{{ order.created_at }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if totalPages > 1 %}
+        <div style="margin-top: 1rem; display: flex; gap: 1rem; align-items: center;">
+            {% if page > 1 %}
+                <a href="{{ base_url }}orders?page={{ page - 1 }}&sort={{ sort }}&dir={{ dir }}&q={{ search }}&statut={{ statut }}">← Précédent</a>
+            {% endif %}
+            <span class="muted">Page {{ page }} / {{ totalPages }} ({{ total }} résultat{{ total > 1 ? 's' : '' }})</span>
+            {% if page < totalPages %}
+                <a href="{{ base_url }}orders?page={{ page + 1 }}&sort={{ sort }}&dir={{ dir }}&q={{ search }}&statut={{ statut }}">Suivant →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+
+<script nonce="{{ csp_nonce }}">
+// Recherche avec delai : envoie le formulaire 500ms apres la derniere frappe
+(function() {
+    var timer = null;
+    var input = document.getElementById('searchInput');
+    if (input) {
+        input.addEventListener('input', function() {
+            clearTimeout(timer);
+            timer = setTimeout(function() { document.getElementById('filterForm').submit(); }, 500);
+        });
+    }
+})();
+</script>
+{% endblock %}

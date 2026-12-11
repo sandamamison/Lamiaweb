@@ -1,0 +1,105 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Commande #{{ order.id }} — LaMia{% endblock %}
+
+{% block body %}
+<div class="card">
+    <nav class="muted" style="margin-bottom: 1rem;"><a href="{{ base_url }}orders">Commandes</a> › Commande #{{ order.id }}</nav>
+    <h1>Commande #{{ order.id }}</h1>
+
+    <p>
+        <strong>Client :</strong>
+        {% if customer %}
+            <a href="{{ base_url }}customers/{{ customer.id }}">{{ customer.nom }} {{ customer.prenom }}</a>
+        {% else %}
+            <span class="muted">Client supprimé</span>
+        {% endif %}
+    </p>
+
+    <p>
+        <strong>Statut :</strong>
+        <span style="padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 0.85rem;
+            {% if order.statut == 'livree' %}background: #198754; color: white;
+            {% elseif order.statut == 'annulee' %}background: #dc3545; color: white;
+            {% elseif order.statut == 'prete' %}background: #0d6efd; color: white;
+            {% elseif order.statut == 'en_preparation' %}background: #ffc107; color: #000;
+            {% else %}background: #6c757d; color: white;{% endif %}">
+            {{ order.statut|replace({'_': ' '})|capitalize }}
+        </span>
+    </p>
+
+    {% if order.notes %}
+        <p><strong>Notes :</strong> {{ order.notes }}</p>
+    {% endif %}
+
+    <h2 style="font-size: 1.2rem; margin-top: 1.5rem;">Lignes de commande</h2>
+    {% if lines is empty %}
+        <p class="muted">Aucune ligne dans cette commande.</p>
+    {% else %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr>
+                        <th style="padding: 0.5rem; border-bottom: 1px solid var(--border);">Produit</th>
+                        <th style="padding: 0.5rem; border-bottom: 1px solid var(--border);">Prix unitaire</th>
+                        <th style="padding: 0.5rem; border-bottom: 1px solid var(--border);">Quantité</th>
+                        <th style="padding: 0.5rem; border-bottom: 1px solid var(--border);">Sous-total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in lines %}
+                        <tr>
+                            <td style="padding: 0.5rem; border-bottom: 1px solid var(--border);">{{ line.product_nom }}</td>
+                            <td style="padding: 0.5rem; border-bottom: 1px solid var(--border);">{{ line.prix_unitaire|number_format(2, ',', ' ') }} €</td>
+                            <td style="padding: 0.5rem; border-bottom: 1px solid var(--border);">{{ line.quantite }}</td>
+                            <td style="padding: 0.5rem; border-bottom: 1px solid var(--border);">{{ line.sous_total|number_format(2, ',', ' ') }} €</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" style="padding: 0.5rem; text-align: right;"><strong>Total</strong></td>
+                        <td style="padding: 0.5rem;"><strong>{{ order.total|number_format(2, ',', ' ') }} €</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    {% endif %}
+
+    {% if order.statut != 'annulee' and order.statut != 'livree' %}
+        <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            {% if order.statut == 'en_attente' %}
+                <form method="POST" action="{{ base_url }}orders/{{ order.id }}/status">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="statut" value="en_preparation">
+                    <button type="submit" style="background: #ffc107; color: #000; padding: 0.5rem 1rem; border: 0; border-radius: 5px; cursor: pointer;">Passer en préparation</button>
+                </form>
+            {% endif %}
+            {% if order.statut == 'en_preparation' %}
+                <form method="POST" action="{{ base_url }}orders/{{ order.id }}/status">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="statut" value="prete">
+                    <button type="submit" style="background: #0d6efd; color: white; padding: 0.5rem 1rem; border: 0; border-radius: 5px; cursor: pointer;">Marquer prête</button>
+                </form>
+            {% endif %}
+            {% if order.statut == 'prete' %}
+                <form method="POST" action="{{ base_url }}orders/{{ order.id }}/status">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="statut" value="livree">
+                    <button type="submit" style="background: #198754; color: white; padding: 0.5rem 1rem; border: 0; border-radius: 5px; cursor: pointer;">Marquer livrée</button>
+                </form>
+            {% endif %}
+            {% if current_user.role in ['gestionnaire', 'administrateur'] %}
+                <form method="POST" action="{{ base_url }}orders/{{ order.id }}/status">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="statut" value="annulee">
+                    <button type="submit" style="background: #dc3545; color: white; padding: 0.5rem 1rem; border: 0; border-radius: 5px; cursor: pointer;">Annuler la commande</button>
+                </form>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <p class="muted" style="margin-top: 1rem;">Créée le {{ order.created_at }} · Modifiée le {{ order.updated_at }}</p>
+    <p><a href="{{ base_url }}orders">← Retour aux commandes</a></p>
+</div>
+{% endblock %}
