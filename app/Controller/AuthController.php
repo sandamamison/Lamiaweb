@@ -285,4 +285,42 @@ class AuthController
             'email' => $email,
         ]);
     }
+
+    public function resendVerification()
+    {
+        // Récupérer l'utilisateur connecté (ou via l'email du formulaire)
+        $user = $this->session->get('user');
+        if (!$user) {
+            Flight::halt(401, 'Vous devez être connecté');
+        }
+
+        // Vérifier si l'email n'est pas déjà vérifié
+        if ($user['email_verified'] ?? false) {
+            Flight::redirect('/login?already_verified=1');
+        }
+
+        // Supprimer les anciens jetons de vérification pour cet utilisateur (optionnel mais recommandé)
+         $this->tokenHelper->deleteByUser($user['id'], 'email_verify');
+
+        // Générer un nouveau jeton (expiration 24h)
+        $token = $this->tokenHelper->generate(86400);
+        $verifyUrl = $this->config->baseUrl() . "verify-email/{$token}";
+
+        // Simuler l'envoi
+        $this->tokenHelper->simulateMail(
+            $user['email'],
+            'Veuillez vérifier votre adresse email',
+            "Cliquez sur ce lien pour vérifier votre email :\n{$verifyUrl}",
+            __DIR__ . '/../../app/log'
+        );
+
+        if ($this->config->isDebug()) {
+            Flight::json([
+                'message' => 'Email de vérification renvoyé (simulé)',
+                'debug_verify_url' => $verifyUrl
+            ]);
+        } else {
+            Flight::redirect('/login?verification_resent=1');
+        }
+    }
 }
