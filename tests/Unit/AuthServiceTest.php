@@ -41,7 +41,8 @@ class AuthServiceTest extends TestCase
                 role VARCHAR(20) NOT NULL,
                 actif BOOLEAN DEFAULT 1,
                 updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                password_reset_requested_at INTEGER
+                password_reset_requested_at INTEGER,
+                verified_at DATETIME
             )"
         );
         $this->db->exec(
@@ -50,6 +51,7 @@ class AuthServiceTest extends TestCase
                 token VARCHAR(64) NOT NULL UNIQUE,
                 user_id INTEGER,
                 expires_at INTEGER NOT NULL,
+                purpose VARCHAR(32) NOT NULL DEFAULT \'password_reset\',
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP
             )'
         );
@@ -79,7 +81,18 @@ class AuthServiceTest extends TestCase
         $this->assertNotSame('motdepasse8', $user['password_hash']);
         $this->assertTrue(password_verify('motdepasse8', (string) $user['password_hash']));
         $this->assertSame('utilisateur', $user['role']);
-        $this->assertFalse($csrfToken->isValid($previousToken));
+        $this->assertTrue($csrfToken->isValid($previousToken));
+        $this->assertNull($auth->user());
+        $this->assertSame(0, (int) $user['actif']);
+
+        $userId = $auth->userIdForEmail('lea@example.com');
+        $this->assertIsInt($userId);
+        $this->assertTrue($auth->verifyEmail($userId));
+        $this->assertFalse($auth->verifyEmail($userId));
+        $verifiedAt = $this->db->fetchField('SELECT verified_at FROM users WHERE id = ?', [$userId]);
+        $this->assertIsString($verifiedAt);
+        $this->assertNotSame('', trim($verifiedAt));
+        $this->assertTrue($auth->authenticate('lea@example.com', 'motdepasse8'));
         $registeredUser = $auth->user();
         $this->assertIsArray($registeredUser);
         $this->assertSame('utilisateur', $registeredUser['role']);
@@ -118,6 +131,10 @@ class AuthServiceTest extends TestCase
         $this->assertTrue($auth->register('Dupont', 'Camille', 'camille@example.com', 'motdepasse8'));
         $this->assertFalse($auth->register('Dupont', 'Camille', 'CAMILLE@example.com', 'motdepasse8'));
 
+        $userId = $auth->userIdForEmail('camille@example.com');
+        $this->assertIsInt($userId);
+        $this->assertTrue($auth->verifyEmail($userId));
+        $this->assertTrue($auth->authenticate('camille@example.com', 'motdepasse8'));
         $oldToken = $csrfToken->token();
         $auth->logout();
 
@@ -191,9 +208,16 @@ class AuthServiceTest extends TestCase
         $expiredToken = $tokenHelper->generate(12, -1);
         $this->assertFalse($tokenHelper->verify($expiredToken));
 
+        $verificationToken = $tokenHelper->generate(12, 600, 'email_verification');
+        $this->assertFalse($tokenHelper->verify($verificationToken));
+        $this->assertTrue($tokenHelper->verify($verificationToken, 'email_verification'));
+
         $tokenHelper->invalidateForUser(12);
         $this->assertFalse($tokenHelper->verify($token));
         $this->assertFalse($tokenHelper->verify($expiredToken));
+        $this->assertTrue($tokenHelper->verify($verificationToken, 'email_verification'));
+        $tokenHelper->invalidateForUser(12, 'email_verification');
+        $this->assertFalse($tokenHelper->verify($verificationToken, 'email_verification'));
     }
 
     public function testRoleChangesRequireAdminAndPreventSelfDemotion(): void
@@ -202,6 +226,10 @@ class AuthServiceTest extends TestCase
         $csrfToken = new CsrfToken($session);
         $auth = new AuthService($this->db, $session, $csrfToken);
         $this->assertTrue($auth->register('Admin', 'Principal', 'admin@example.com', 'motdepasse8'));
+        $adminId = $auth->userIdForEmail('admin@example.com');
+        $this->assertIsInt($adminId);
+        $this->assertTrue($auth->verifyEmail($adminId));
+        $this->assertTrue($auth->authenticate('admin@example.com', 'motdepasse8'));
 
         $admin = $auth->user();
         $this->assertIsArray($admin);

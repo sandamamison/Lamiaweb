@@ -1,0 +1,17 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Vérification de l'adresse email — LaMia{% endblock %}
+
+{% block body %}
+<div class="card">
+    {% if success is defined %}
+        <h1>Adresse email vérifiée</h1>
+        <p role="status">Votre compte est activé. Vous pouvez maintenant vous connecter.</p>
+        <a href="{{ base_url }}login">Se connecter</a>
+    {% else %}
+        <h1>Vérification impossible</h1>
+        <p role="alert">{{ error }}</p>
+        <a href="{{ base_url }}register">Créer un compte</a>
+    {% endif %}
+</div>
+{% endblock %}

@@ -18,6 +18,7 @@ use flight\ActiveRecord;
  * @property int         $actif
  * @property string|null $created_at
  * @property string|null $updated_at
+ * @property string|null $verified_at
  *
  * @link https://docs.flightphp.com/awesome-plugins/active-record
  */

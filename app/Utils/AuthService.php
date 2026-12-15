@@ -38,16 +38,8 @@ class AuthService
 
         $this->db->runQuery(
             'INSERT INTO users (email, password_hash, nom, prenom, role, actif) VALUES (?, ?, ?, ?, ?, ?)',
-            [$email, password_hash($password, PASSWORD_DEFAULT), trim($nom), trim($prenom), 'utilisateur', 1]
+            [$email, password_hash($password, PASSWORD_DEFAULT), trim($nom), trim($prenom), 'utilisateur', 0]
         );
-
-        $this->establishSession([
-            'id' => (int) $this->db->lastInsertId(),
-            'email' => $email,
-            'nom' => trim($nom),
-            'prenom' => trim($prenom),
-            'role' => 'utilisateur',
-        ]);
 
         return true;
     }
@@ -88,6 +80,30 @@ class AuthService
         );
 
         return is_numeric($userId) ? (int) $userId : null;
+    }
+
+    public function userIdForEmail(string $email): ?int
+    {
+        $userId = $this->db->fetchField(
+            'SELECT id FROM users WHERE email = ? LIMIT 1',
+            [strtolower(trim($email))]
+        );
+
+        return is_numeric($userId) ? (int) $userId : null;
+    }
+
+    public function verifyEmail(int $userId): bool
+    {
+        $statement = $this->db->runQuery(
+            'UPDATE users
+             SET actif = 1,
+                 verified_at = CURRENT_TIMESTAMP,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = ? AND actif = 0',
+            [$userId]
+        );
+
+        return $statement->rowCount() > 0;
     }
 
     public function claimPasswordResetRequest(int $userId, int $cooldown = 300): ?int

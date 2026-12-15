@@ -34,6 +34,7 @@ $router->group('', function (Router $router) use ($config) {
     if (DatabaseFactory::isEnabled($config)) {
         $router->get('/register', [AuthController::class, 'showRegister']);
         $router->post('/register', [AuthController::class, 'register']);
+        $router->get('/verify-email/@token:[a-f0-9]{64}', [AuthController::class, 'verifyEmail']);
         $router->get('/login', [AuthController::class, 'showLogin']);
         $router->post('/login', [AuthController::class, 'login']);
         $router->post('/logout', [AuthController::class, 'logout']);
@@ -41,6 +42,8 @@ $router->group('', function (Router $router) use ($config) {
         $router->post('/forgot', [AuthController::class, 'sendreset']);
         $router->get('/reset/@token:[a-f0-9]{64}', [AuthController::class, 'showResetPassword']);
         $router->post('/reset/@token:[a-f0-9]{64}', [AuthController::class, 'resetPassword']);
+        $router->post('/resend-verification', [AuthController::class, 'resendVerification']);
+
 
         $router->get('/products', [ProductController::class, 'index'], false, 'products')
             ->addMiddleware(AuthMiddleware::class);

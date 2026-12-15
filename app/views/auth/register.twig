@@ -16,7 +16,13 @@
     </div>
     {% endif %}
 
-    <form method="POST" action="{{ base_url }}register">
+    {% if success is defined %}
+        <p role="status">{{ success }}</p>
+        {% if debug_verify_url is defined and debug_verify_url %}
+            <p><a href="{{ debug_verify_url }}">Vérifier mon adresse email</a></p>
+        {% endif %}
+    {% else %}
+      <form method="POST" action="{{ base_url }}register">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <div style="margin-bottom: 1rem;">
             <label for="nom">Nom</label>
@@ -47,8 +53,9 @@
                    style="display: block; width: 100%; padding: 0.6rem; margin-top: 0.4rem; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text);">
         </div>
         <button type="submit" style="background: var(--accent); color: white; padding: 0.6rem 1rem; border: 0; border-radius: 5px; cursor: pointer;">Créer mon compte</button>
-    </form>
+      </form>
 
-    <p class="muted">Vous avez déjà un compte ? <a href="{{ base_url }}login">Se connecter</a>.</p>
+      <p class="muted">Vous avez déjà un compte ? <a href="{{ base_url }}login">Se connecter</a>.</p>
+    {% endif %}
 </div>
 {% endblock %}
